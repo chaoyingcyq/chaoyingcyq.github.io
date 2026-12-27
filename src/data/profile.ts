@@ -37,6 +37,7 @@ export const profile = {
     'Music',
     'Stationery & Pens',
     'Books',
+    'Hiking',
   ],
   socialLinks: [
     { label: 'GitHub', href: 'https://github.com/chaoyingcyq', icon: 'github' },
