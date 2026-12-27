@@ -32,11 +32,11 @@ export const profile = {
     'I am a Year 3 undergraduate in the Division of Chemistry & Biological Chemistry (CCEB) at Nanyang Technological University, taking a minor in Physics. Through the URECA and SPMS Odyssey Research Programmes, I have been learning and working on computational modeling of ultrafast optical spectroscopy, particularly Two-Dimensional Electronic Spectroscopy (2DES), polarization-resolved 2DES (P-2DES), and vibrational polariton systems.',
   ],
   interests: [
-    'Two-Dimensional Electronic Spectroscopy (2DES)',
-    'Polarization-Resolved 2DES (P-2DES)',
-    'Vibrational Polaritons & Strong Coupling',
-    'Photosynthetic Energy Transfer',
-    'Computational Spectroscopy',
+    'Science',
+    'Philosophy',
+    'Music',
+    'Stationery & Pens',
+    'Books',
   ],
   socialLinks: [
     { label: 'GitHub', href: 'https://github.com/chaoyingcyq', icon: 'github' },
