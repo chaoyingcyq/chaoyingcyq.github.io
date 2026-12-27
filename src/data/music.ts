@@ -108,6 +108,10 @@ export interface MusicEntry {
   palette: [string, string];
   pattern: CoverPattern;
   note: string;
+  anchor?: {
+    label: string;
+    href: string;
+  };
   featuredTracks?: FeaturedTrack[];
 }
 
@@ -288,7 +292,25 @@ export const musicGrid: MusicEntry[] = [
     mood: 'Playlists',
     palette: ['#1D5B57', '#D9CDB8'],
     pattern: 'grid',
-    note: 'Ten tracks put together from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock. See the full tracklist below.',
+    note: 'Ten tracks put together from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock.',
+    anchor: {
+      label: 'Jump to all 10 tracks ↓',
+      href: '#playlist',
+    },
+    featuredTracks: [
+      {
+        title: 'Brandenburg Concerto No. 3, BWV 1048',
+        url: 'https://open.spotify.com/track/7Htuvd99oJ6sv3cwNVkSte',
+      },
+      {
+        title: 'Experience',
+        url: 'https://open.spotify.com/track/1BncfTJAWxrsxyT9culBrj',
+      },
+      {
+        title: '晴る (Haru)',
+        url: 'https://open.spotify.com/track/6kFIakexzgsZwsfWDmb36o',
+      },
+    ],
   },
 ];
 

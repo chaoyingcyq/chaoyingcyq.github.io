@@ -96,6 +96,11 @@ const initialEntry = musicGrid[0];
           <p class="insp-note" id="insp-note">{initialEntry.note}</p>
 
           <div class="insp-tracks" id="insp-tracks">
+            {initialEntry.anchor && (
+              <a href={initialEntry.anchor.href} class="btn btn-primary btn-sm track-pill">
+                {initialEntry.anchor.label}
+              </a>
+            )}
             {initialEntry.featuredTracks?.map((track) => (
               <a
                 href={track.url}
@@ -207,6 +212,10 @@ const initialEntry = musicGrid[0];
     mood: string;
     palette: [string, string];
     note: string;
+    anchor?: {
+      label: string;
+      href: string;
+    };
     featuredTracks?: MusicTrack[];
   }
 
@@ -254,6 +263,13 @@ const initialEntry = musicGrid[0];
 
     if (inspTracks) {
       inspTracks.innerHTML = '';
+      if (entry.anchor) {
+        const jump = document.createElement('a');
+        jump.href = entry.anchor.href;
+        jump.className = 'btn btn-primary btn-sm track-pill';
+        jump.textContent = entry.anchor.label;
+        inspTracks.appendChild(jump);
+      }
       if (entry.featuredTracks && entry.featuredTracks.length > 0) {
         for (const track of entry.featuredTracks) {
           const a = document.createElement('a');
