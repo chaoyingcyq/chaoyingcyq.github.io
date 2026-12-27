@@ -1,0 +1,168 @@
+export interface EducationEntry {
+  period: string;
+  degree: string;
+  institution: string;
+  location: string;
+  details: string[];
+}
+
+export interface ExperienceEntry {
+  period: string;
+  role: string;
+  organization: string;
+  location: string;
+  highlights: string[];
+}
+
+export interface PresentationEntry {
+  date: string;
+  title: string;
+  authors: string;
+  venue: string;
+  highlight?: string;
+  abstract?: string;
+  bibtex?: string;
+  links?: {
+    label: string;
+    href: string;
+  }[];
+}
+
+export interface AwardEntry {
+  year: string;
+  title: string;
+  issuer: string;
+  note?: string;
+}
+
+export interface TeachingEntry {
+  term: string;
+  role: string;
+  course: string;
+  institution: string;
+  note?: string;
+}
+
+export interface SkillGroup {
+  category: string;
+  items: string[];
+}
+
+export const cvData = {
+  // Optional: place your compiled PDF at `public/cv.pdf` and set this to '/cv.pdf'
+  pdfPath: '',
+  lastUpdated: 'December 2026',
+  summary:
+    'Undergraduate researcher in Physical Chemistry at Nanyang Technological University (NTU), focusing on computational ultrafast spectroscopy (2DES, P-2DES) and vibrational polariton dynamics.',
+  education: [
+    {
+      period: '2024 – 2028 (Expected)',
+      degree: 'B.Sc. (Hons) in Chemistry & Biological Chemistry (Minor in Physics)',
+      institution: 'Nanyang Technological University (NTU)',
+      location: 'Singapore',
+      details: ['Programmes: URECA, SPMS Odyssey Research Programme'],
+    },
+    {
+      period: '2019 – 2022',
+      degree: 'Diploma in Applied Chemistry',
+      institution: 'Singapore Polytechnic',
+      location: 'Singapore',
+      details: [],
+    },
+  ] satisfies EducationEntry[],
+  experience: [
+    {
+      period: '2025 – Present',
+      role: 'Undergraduate Researcher',
+      organization: 'Ultrafast Spectroscopy Research Group, NTU',
+      location: 'Singapore',
+      highlights: [
+        'Simulate time-resolved 2DES and polarization-resolved 2DES (P-2DES) spectra in MATLAB using third-order response functions and orientational averaging.',
+        'Model excitation energy transfer kinetics in photosynthetic complexes (Chlorophyll a / b) and investigate vibrational polariton dynamics under strong cavity coupling.',
+      ],
+    },
+    {
+      period: 'Industry',
+      role: 'Research Assistant / Intern',
+      organization: 'Evonik (SEA)',
+      location: 'Singapore',
+      highlights: [
+        'Conducted material science synthesis, analytical instrumentation, and experimental data analysis.',
+      ],
+    },
+    {
+      period: 'NTU',
+      role: 'Chemical Store Executive',
+      organization: 'Nanyang Technological University',
+      location: 'Singapore',
+      highlights: [
+        'Managed laboratory chemical inventory, logistics, and safety compliance.',
+      ],
+    },
+    {
+      period: '2026 – Present',
+      role: 'Peer Tutor (CM2061)',
+      organization: 'NTU CCEB',
+      location: 'Singapore',
+      highlights: [
+        'Guide undergraduate chemistry cohorts through core physical and analytical chemistry coursework.',
+      ],
+    },
+    {
+      period: 'Volunteer',
+      role: 'Academic Mentor (Volunteer)',
+      organization: 'Chinese Development Assistance Council (CDAC)',
+      location: 'Singapore',
+      highlights: [
+        'Mentored primary and secondary school students in STEM and exam preparation.',
+      ],
+    },
+  ] satisfies ExperienceEntry[],
+  presentations: [
+    {
+      date: 'Aug 2026',
+      title: 'Polarization-Resolved Two-Dimensional Electronic Spectroscopy (2DES)',
+      authors: 'Quah, C. Y.',
+      venue:
+        'DISCOVER URECA Poster Exhibition & 2026 URECA / Odyssey Research Programme Poster Competition, SPMS, NTU',
+      highlight: 'Poster',
+      abstract:
+        'This work simulates polarization-resolved 2DES (P-2DES) for a three-level V-system representing metal-free phthalocyanine (H2Pc) with orthogonal Qx and Qy transition dipoles. Using isotropic orientational scaling factors for parallel (S∥ = ⟨ZZZZ⟩) and perpendicular (S⊥ = ⟨ZZXX⟩) signals, third-order response functions under the second-order cumulant approximation are simulated in MATLAB at Tw = 0.1 ps to form cross-peak (S_CP = −S∥ + 3S⊥), diagonal-peak (S_DP = 2S∥ − S⊥), and magic-angle (S_MA = S∥ + 2S⊥) spectra, removing dominant diagonal backgrounds to isolate weak cross-peak coupling features.',
+    },
+    {
+      date: 'Feb–Mar 2026',
+      title: 'CCEB25093: Ultrafast Multidimensional Optical Spectroscopy of Complex Chemical and Biological Systems',
+      authors: 'Quah, C. Y.',
+      venue:
+        'NTU URECA Research Abstract & Symposium Poster',
+      highlight: 'Poster',
+      abstract:
+        'This project develops a MATLAB computational framework to simulate ultrafast excitation energy transfer in a coupled Chlorophyll a and Chlorophyll b system. By diagonalizing the two-state kinetic rate matrix and applying 2D Fourier transforms, the model produces simulated 2D correlation maps across waiting times T = 0.0 to 0.5 ps, establishing a baseline for studying photosynthetic energy transfer before extending to stochastic Liouville equations for line broadening and spectral diffusion.',
+    },
+  ] as PresentationEntry[],
+  awards: [] as AwardEntry[],
+  teaching: [] as TeachingEntry[],
+  skills: [
+    {
+      category: 'Scientific Computing & Data Analysis',
+      items: [
+        'MATLAB',
+        'Python (NumPy, SciPy, PyTorch, scikit-learn, RDKit, LightGBM)',
+        'R (dplyr, ggplot2, caret)',
+        'LaTeX',
+      ],
+    },
+    {
+      category: 'Chemistry & Spectroscopy Tools',
+      items: ['TopSpin', 'SpinWorks 4', 'GaussView', 'ChemDraw'],
+    },
+    {
+      category: 'Experimental & Analytical',
+      items: [
+        'Material synthesis',
+        'Analytical characterization',
+        'Optical spectroscopy fundamentals',
+      ],
+    },
+  ] satisfies SkillGroup[],
+};

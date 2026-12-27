@@ -1,0 +1,115 @@
+---
+import { profile } from '../data/profile';
+import { isActivePath, withBase } from '../utils/paths';
+
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { label: 'About', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'CV', href: '/cv' },
+  { label: 'Readings', href: '/readings' },
+  { label: 'Music', href: '/music' },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')} aria-label={`${profile.name}, Home`}>
+      <span class="brand-mark" aria-hidden="true">{profile.initials}</span>
+      <span>{profile.name}</span>
+    </a>
+
+    <div class="header-right">
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        {navItems.map((item) => {
+          const active = isActivePath(currentPath, item.href);
+          return (
+            <a
+              href={withBase(item.href)}
+              class:list={['nav-link', { active }]}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <button
+        type="button"
+        class="icon-btn"
+        id="theme-toggle"
+        aria-label="Toggle color theme"
+        title="Toggle light / dark theme"
+      >
+        <svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn menu-toggle"
+        id="menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="nav-mobile" aria-label="Mobile navigation">
+    {navItems.map((item) => {
+      const active = isActivePath(currentPath, item.href);
+      return (
+        <a
+          href={withBase(item.href)}
+          class:list={['nav-link', { active }]}
+          aria-current={active ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      );
+    })}
+  </nav>
+</header>
+
+<script>
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Ignore storage errors in private browsing modes
+    }
+  });
+
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+  menuToggle?.addEventListener('click', () => {
+    const isOpen = mobileNav?.classList.toggle('open') ?? false;
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileNav?.classList.contains('open')) {
+      mobileNav.classList.remove('open');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>

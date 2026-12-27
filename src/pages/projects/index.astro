@@ -1,0 +1,244 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/paths';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order || b.data.year - a.data.year
+);
+
+const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort();
+---
+
+<BaseLayout
+  title="Projects"
+  description="Research projects, open-source scientific software, interactive notes, and reproducibility benchmarks."
+>
+  <section class="container page-section">
+    <div class="page-intro">
+      <span class="section-eyebrow">Projects</span>
+      <h1>Research &amp; Coursework</h1>
+      <p>
+        Selected undergraduate research in computational spectroscopy alongside university coursework
+        projects.
+      </p>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-pills" role="group" aria-label="Filter projects by tag">
+        <button type="button" class="pill-btn active" data-tag="All" aria-pressed="true">
+          All
+        </button>
+        {allTags.map((tag) => (
+          <button type="button" class="pill-btn" data-tag={tag} aria-pressed="false">
+            {tag}
+          </button>
+        ))}
+      </div>
+      <span class="filter-count" id="project-count" aria-live="polite">
+        Showing {projects.length} of {projects.length} projects
+      </span>
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+      {projects.map((project) => (
+        <article
+          class="card card-interactive project-card"
+          data-tags={JSON.stringify(project.data.tags)}
+          style={project.data.accent ? `--card-accent: ${project.data.accent};` : undefined}
+        >
+          <div class="project-accent-bar" aria-hidden="true" />
+          <div class="project-inner">
+            <div class="project-meta">
+              <span class="mono project-year">{project.data.dateLabel ?? project.data.year}</span>
+              <span
+                class:list={[
+                  'badge',
+                  project.data.status === 'Poster' || project.data.status === 'Preprint'
+                    ? 'badge-amber'
+                    : 'badge-accent',
+                ]}
+              >
+                {project.data.status}
+              </span>
+            </div>
+
+            <h2 class="project-title">
+              <a href={withBase(`/projects/${project.id}`)}>{project.data.title}</a>
+            </h2>
+
+            <p class="project-role">{project.data.role}</p>
+            <p class="project-summary">{project.data.summary}</p>
+
+            <div class="tag-list">
+              {project.data.tags.map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
+
+            <div class="project-actions">
+              <a href={withBase(`/projects/${project.id}`)} class="btn btn-primary btn-sm">
+                Read write-up →
+              </a>
+              {project.data.links?.paper && (
+                <a
+                  href={project.data.links.paper}
+                  class="btn btn-sm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Paper
+                </a>
+              )}
+              {project.data.links?.code && (
+                <a
+                  href={project.data.links.code}
+                  class="btn btn-sm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Code
+                </a>
+              )}
+              {project.data.links?.demo && (
+                <a
+                  href={project.data.links.demo}
+                  class="btn btn-sm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Demo
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="empty-state" id="projects-empty" hidden>
+      No projects match this tag yet.
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.project-card'));
+  const countEl = document.getElementById('project-count');
+  const emptyEl = document.getElementById('projects-empty');
+
+  const total = cards.length;
+
+  function applyFilter(selectedTag: string) {
+    let visible = 0;
+
+    for (const card of cards) {
+      const tags: string[] = JSON.parse(card.dataset.tags ?? '[]');
+      const matches = selectedTag === 'All' || tags.includes(selectedTag);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    }
+
+    for (const btn of buttons) {
+      const isActive = btn.dataset.tag === selectedTag;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    }
+
+    if (countEl) {
+      countEl.textContent = `Showing ${visible} of ${total} project${total === 1 ? '' : 's'}`;
+    }
+    if (emptyEl) {
+      emptyEl.hidden = visible > 0;
+    }
+  }
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.tag ?? 'All');
+    });
+  }
+</script>
+
+<style>
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .project-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-accent-bar {
+    height: 3px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0.85;
+  }
+
+  .project-inner {
+    padding: 1.45rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    flex: 1;
+  }
+
+  .project-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .project-year {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .project-title {
+    font-size: 1.34rem;
+    line-height: 1.25;
+  }
+
+  .project-title a {
+    color: var(--ink);
+  }
+
+  .project-title a:hover {
+    color: var(--accent);
+  }
+
+  .project-role {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin: -0.25rem 0 0;
+  }
+
+  .project-summary {
+    font-size: 0.94rem;
+    color: var(--muted);
+    margin: 0;
+    flex: 1;
+  }
+
+  .project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-top: 0.55rem;
+    margin-top: 0.15rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 760px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

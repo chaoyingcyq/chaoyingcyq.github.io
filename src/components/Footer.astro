@@ -1,0 +1,24 @@
+---
+import { profile } from '../data/profile';
+import { withBase } from '../utils/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <span>© {year} {profile.name}</span>
+      <span aria-hidden="true"> · </span>
+      <span>{profile.site.footerNote}</span>
+    </div>
+
+    <div class="footer-links">
+      <a href={withBase('/projects')}>Projects</a>
+      <a href={withBase('/cv')}>CV</a>
+      <a href={withBase('/readings')}>Readings</a>
+      <a href={withBase('/music')}>Music</a>
+      {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
+    </div>
+  </div>
+</footer>

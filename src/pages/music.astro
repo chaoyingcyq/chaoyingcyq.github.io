@@ -1,0 +1,658 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MusicCover from '../components/MusicCover.astro';
+import { musicGrid, musicMoods } from '../data/music';
+
+const initialEntry = musicGrid[0];
+---
+
+<BaseLayout
+  title="Music"
+  description="An interactive 3×3 listening wall of Baroque & orchestral repertoire, J-Rock, soundtracks, alt-rock, and study playlists."
+>
+  <section class="container page-section">
+    <div class="page-intro music-intro">
+      <span class="section-eyebrow">Listening Wall · 3×3</span>
+      <h1>Music</h1>
+      <p>
+        Nine sleeves capturing what I listen to most. Click any tile to open its liner notes,
+        spotlight a mood, or shuffle a random pick.
+      </p>
+    </div>
+
+    <!-- Mood Spotlight & Shuffle -->
+    <div class="filter-bar wall-controls">
+      <div class="filter-pills" role="group" aria-label="Spotlight a listening mood">
+        <button type="button" class="pill-btn active" data-mood="All" aria-pressed="true">
+          All 9
+        </button>
+        {musicMoods.map((mood) => (
+          <button type="button" class="pill-btn" data-mood={mood} aria-pressed="false">
+            {mood}
+          </button>
+        ))}
+      </div>
+
+      <button type="button" class="btn btn-sm shuffle-btn" id="shuffle-pick-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </svg>
+        Shuffle a Pick
+      </button>
+    </div>
+
+    <!-- Main 3x3 Wall + Sleeve Notes Inspector -->
+    <div class="wall-layout">
+      <div class="wall-grid" role="list" aria-label="3 by 3 music listening wall">
+        {musicGrid.map((item, idx) => (
+          <button
+            type="button"
+            role="listitem"
+            class:list={['sleeve-tile', { 'is-selected': idx === 0 }]}
+            data-id={item.id}
+            data-index={item.index}
+            data-mood={item.mood}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            aria-label={`${item.index}: ${item.title} (${item.mood})`}
+          >
+            <div class="sleeve-art">
+              <MusicCover palette={item.palette} pattern={item.pattern} title={item.title} />
+            </div>
+            <span class="sleeve-index mono" aria-hidden="true">{item.index}</span>
+            <div class="sleeve-caption">
+              <span class="sleeve-title">{item.title}</span>
+              <span class="sleeve-mood">{item.mood}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <aside class="card inspector-card" aria-live="polite" aria-label="Selected sleeve liner notes">
+        <div class="vinyl-stage">
+          <div class="vinyl-disc" aria-hidden="true">
+            <div class="vinyl-label" id="insp-vinyl-label" style={`background: ${initialEntry.palette[0]};`} />
+          </div>
+          <div class="inspector-cover" id="insp-cover">
+            {musicGrid.map((item, idx) => (
+              <div class="insp-cover-layer" data-cover-id={item.id} hidden={idx !== 0}>
+                <MusicCover palette={item.palette} pattern={item.pattern} title={`insp-${item.title}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="inspector-body">
+          <div class="insp-meta">
+            <span class="mono insp-index" id="insp-index">SLEEVE {initialEntry.index} / 09</span>
+            <span class="badge badge-accent" id="insp-mood">{initialEntry.mood}</span>
+          </div>
+
+          <h2 id="insp-title">{initialEntry.title}</h2>
+          <p class="insp-artist" id="insp-artist">{initialEntry.artist}</p>
+
+          <p class="insp-context">
+            <span class="insp-context-label mono">When I listen</span>
+            <span id="insp-context">{initialEntry.context}</span>
+          </p>
+
+          <p class="insp-note" id="insp-note">{initialEntry.note}</p>
+
+          <div class="insp-tracks" id="insp-tracks">
+            {initialEntry.featuredTracks?.map((track) => (
+              <a
+                href={track.url}
+                class="btn btn-sm track-pill"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span aria-hidden="true">♪</span> {track.title} ↗
+              </a>
+            ))}
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Compact Index Below -->
+    <section class="section-block liner-index-section">
+      <div class="section-header">
+        <h2>All 9 Liner Notes</h2>
+        <span class="filter-count mono">Index 01–09</span>
+      </div>
+      <div class="liner-index-grid">
+        {musicGrid.map((item) => (
+          <article class="card liner-index-card" data-jump-id={item.id}>
+            <div class="liner-index-top">
+              <span class="mono liner-num">{item.index}</span>
+              <span class="badge">{item.mood}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p class="liner-index-artist">{item.artist}</p>
+            <p class="liner-index-note">{item.note}</p>
+            {item.featuredTracks && item.featuredTracks.length > 0 && (
+              <div class="liner-index-tracks">
+                {item.featuredTracks.map((track) => (
+                  <a
+                    href={track.url}
+                    class="link-underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    ♪ {track.title}
+                  </a>
+                ))}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <script
+      type="application/json"
+      id="music-grid-data"
+      set:html={JSON.stringify(musicGrid)}
+    />
+  </section>
+</BaseLayout>
+
+<script>
+  interface MusicTrack {
+    title: string;
+    url: string;
+  }
+
+  interface MusicEntryClient {
+    id: string;
+    index: string;
+    title: string;
+    artist: string;
+    mood: string;
+    context: string;
+    palette: [string, string];
+    note: string;
+    featuredTracks?: MusicTrack[];
+  }
+
+  const rawData = document.getElementById('music-grid-data')?.textContent ?? '[]';
+  const entries: MusicEntryClient[] = JSON.parse(rawData);
+  const byId = new Map(entries.map((e) => [e.id, e]));
+
+  const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.sleeve-tile'));
+  const moodButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mood]'));
+  const shuffleBtn = document.getElementById('shuffle-pick-btn');
+  const coverLayers = Array.from(document.querySelectorAll<HTMLElement>('.insp-cover-layer'));
+
+  const inspIndex = document.getElementById('insp-index');
+  const inspMood = document.getElementById('insp-mood');
+  const inspTitle = document.getElementById('insp-title');
+  const inspArtist = document.getElementById('insp-artist');
+  const inspContext = document.getElementById('insp-context');
+  const inspNote = document.getElementById('insp-note');
+  const inspTracks = document.getElementById('insp-tracks');
+  const inspVinylLabel = document.getElementById('insp-vinyl-label');
+
+  let currentId = entries[0]?.id ?? '';
+  let activeMood = 'All';
+
+  function selectEntry(id: string) {
+    const entry = byId.get(id);
+    if (!entry) return;
+    currentId = id;
+
+    for (const tile of tiles) {
+      const selected = tile.dataset.id === id;
+      tile.classList.toggle('is-selected', selected);
+      tile.setAttribute('aria-pressed', String(selected));
+    }
+
+    for (const layer of coverLayers) {
+      layer.hidden = layer.dataset.coverId !== id;
+    }
+
+    if (inspIndex) inspIndex.textContent = `SLEEVE ${entry.index} / 09`;
+    if (inspMood) inspMood.textContent = entry.mood;
+    if (inspTitle) inspTitle.textContent = entry.title;
+    if (inspArtist) inspArtist.textContent = entry.artist;
+    if (inspContext) inspContext.textContent = entry.context;
+    if (inspNote) inspNote.textContent = entry.note;
+    if (inspVinylLabel) inspVinylLabel.style.background = entry.palette[0];
+
+    if (inspTracks) {
+      inspTracks.innerHTML = '';
+      if (entry.featuredTracks && entry.featuredTracks.length > 0) {
+        for (const track of entry.featuredTracks) {
+          const a = document.createElement('a');
+          a.href = track.url;
+          a.className = 'btn btn-sm track-pill';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = `♪ ${track.title} ↗`;
+          inspTracks.appendChild(a);
+        }
+      }
+    }
+  }
+
+  function applyMoodSpotlight(mood: string) {
+    activeMood = mood;
+    for (const btn of moodButtons) {
+      if (btn.classList.contains('pill-btn')) {
+        const isActive = btn.dataset.mood === mood;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      }
+    }
+    for (const tile of tiles) {
+      const match = mood === 'All' || tile.dataset.mood === mood;
+      tile.classList.toggle('is-dimmed', !match);
+    }
+
+    if (mood !== 'All') {
+      const currentEntry = byId.get(currentId);
+      if (currentEntry && currentEntry.mood !== mood) {
+        const firstMatch = entries.find((e) => e.mood === mood);
+        if (firstMatch) selectEntry(firstMatch.id);
+      }
+    }
+  }
+
+  for (const tile of tiles) {
+    tile.addEventListener('click', () => {
+      if (tile.dataset.id) selectEntry(tile.dataset.id);
+    });
+  }
+
+  for (const btn of moodButtons) {
+    if (btn.classList.contains('pill-btn')) {
+      btn.addEventListener('click', () => {
+        applyMoodSpotlight(btn.dataset.mood ?? 'All');
+      });
+    }
+  }
+
+  shuffleBtn?.addEventListener('click', () => {
+    const pool =
+      activeMood === 'All' ? entries : entries.filter((e) => e.mood === activeMood);
+    if (pool.length === 0) return;
+    const candidates = pool.length > 1 ? pool.filter((e) => e.id !== currentId) : pool;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    selectEntry(pick.id);
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-jump-id]').forEach((card) => {
+    card.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) return;
+      const id = card.dataset.jumpId;
+      if (id) {
+        selectEntry(id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+<style>
+  .music-intro {
+    margin-bottom: 1.75rem;
+  }
+
+  .wall-controls {
+    margin-bottom: 1.65rem;
+  }
+
+  .shuffle-btn {
+    border-radius: 999px;
+    padding-inline: 0.9rem;
+  }
+
+  /* 3x3 Wall + Inspector */
+  .wall-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.9fr);
+    gap: 1.85rem;
+    align-items: start;
+  }
+
+  .wall-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .sleeve-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    margin: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-elevated);
+    cursor: pointer;
+    text-align: left;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease,
+      filter 220ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .sleeve-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .sleeve-tile.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
+  }
+
+  .sleeve-tile.is-dimmed {
+    opacity: 0.24;
+    filter: saturate(0.25);
+  }
+
+  .sleeve-tile.is-dimmed:hover {
+    opacity: 0.72;
+    filter: saturate(0.8);
+  }
+
+  .sleeve-art {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sleeve-index {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: #faf9f6;
+    background: rgba(18, 18, 16, 0.45);
+    backdrop-filter: blur(4px);
+    padding: 0.2rem 0.42rem;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .sleeve-caption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 1.9rem 0.72rem 0.68rem;
+    background: linear-gradient(to top, rgba(16, 16, 14, 0.86) 0%, rgba(16, 16, 14, 0.45) 55%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+  }
+
+  .sleeve-title {
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: #faf9f6;
+    line-height: 1.18;
+  }
+
+  .sleeve-mood {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: rgba(250, 249, 246, 0.78);
+    letter-spacing: 0.02em;
+  }
+
+  /* Inspector Card with subtle vinyl peek */
+  .inspector-card {
+    padding: 1.45rem;
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .vinyl-stage {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto 0 0;
+  }
+
+  .inspector-cover {
+    position: relative;
+    z-index: 2;
+    width: 82%;
+    height: 82%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+  }
+
+  .insp-cover-layer {
+    width: 100%;
+    height: 100%;
+  }
+
+  .vinyl-disc {
+    position: absolute;
+    z-index: 1;
+    top: 4%;
+    right: 0;
+    width: 74%;
+    height: 74%;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(
+        circle at center,
+        #1e1d1b 0px,
+        #1e1d1b 3px,
+        #282623 4px,
+        #1a1917 5px
+      );
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .inspector-card:hover .vinyl-disc {
+    transform: translateX(8px) rotate(18deg);
+  }
+
+  .vinyl-label {
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+    border: 2px solid rgba(250, 249, 246, 0.35);
+    position: relative;
+  }
+
+  .vinyl-label::after {
+    content: '';
+    position: absolute;
+    inset: 40%;
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .inspector-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .insp-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .insp-index {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .inspector-body h2 {
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  .insp-artist {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  .insp-context {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    margin: 0.25rem 0 0;
+  }
+
+  .insp-context-label {
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .insp-note {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.62;
+    margin: 0.15rem 0 0;
+  }
+
+  .insp-tracks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+  }
+
+  .insp-tracks:empty {
+    display: none;
+  }
+
+  .track-pill {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compact Liner Notes Index */
+  .liner-index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .liner-index-card {
+    padding: 1.15rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    cursor: pointer;
+  }
+
+  .liner-index-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .liner-index-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.15rem;
+  }
+
+  .liner-num {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .liner-index-card h3 {
+    font-size: 1.06rem;
+  }
+
+  .liner-index-artist {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  .liner-index-note {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0.15rem 0 0;
+    flex: 1;
+  }
+
+  .liner-index-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.45rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 960px) {
+    .wall-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .inspector-card {
+      position: static;
+    }
+
+    .liner-index-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .wall-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .sleeve-title {
+      font-size: 0.88rem;
+    }
+
+    .liner-index-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .wall-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
