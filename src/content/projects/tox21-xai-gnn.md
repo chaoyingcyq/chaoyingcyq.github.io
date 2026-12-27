@@ -13,7 +13,7 @@ accent: '#B45309'
 
 ## Overview
 
-Completed as a 3-person team project for **CM4044 Mini Project 2 (MP2-15)**, this study asks a central question in interpretable molecular modeling: *do post-hoc explanation methods agree with each other, and with known toxicophore chemistry, on the Tox21 SR-p53 stress-response assay?*
+Completed as a 3-person team project for **CM4044 Mini Project 2 (MP2-15)**, this study checks whether post-hoc explanation methods agree with each other, and with known toxicophore chemistry, on the Tox21 SR-p53 assay.
 
 We compared two models on the same curated dataset and scaffold split:
 
@@ -22,11 +22,11 @@ We compared two models on the same curated dataset and scaffold split:
 
 ## My Contribution
 
-- Evaluated the practical utility of **SHAP vs. Integrated Gradients** outputs, inter-method rank correlation, and the chemical validity of counterfactual edits.
-- Formulated **deployment trade-offs** between LightGBM and GCN models for virtual screening workflows.
-- Co-drafted initial Python analysis and post-hoc visualization scripts.
-- Derived chemical insights from model evaluation metrics and SMARTS structural-alert recall tables.
-- Co-authored the final presentation slide deck.
+- Compared the practical usefulness of **SHAP vs. Integrated Gradients** outputs, inter-method rank correlation, and counterfactual edit validity.
+- Summarized practical **trade-offs** between LightGBM and GCN models for virtual screening.
+- Helped draft initial Python analysis and plotting scripts.
+- Reviewed model metrics and SMARTS structural-alert recall tables from a chemistry perspective.
+- Contributed to the final presentation slide deck.
 
 ## Dataset & Experimental Setup
 

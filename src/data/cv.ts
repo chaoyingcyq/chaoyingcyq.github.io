@@ -53,7 +53,7 @@ export const cvData = {
   pdfPath: '',
   lastUpdated: 'December 2026',
   summary:
-    'Undergraduate researcher in Physical Chemistry at Nanyang Technological University (NTU), focusing on computational ultrafast spectroscopy (2DES, P-2DES) and vibrational polariton dynamics.',
+    'Year 3 Chemistry undergraduate at Nanyang Technological University (NTU) with a minor in Physics, currently working on undergraduate research in computational ultrafast spectroscopy (2DES and P-2DES).',
   education: [
     {
       period: '2024 – 2028 (Expected)',
@@ -77,8 +77,8 @@ export const cvData = {
       organization: 'Ultrafast Spectroscopy Research Group, NTU',
       location: 'Singapore',
       highlights: [
-        'Simulate time-resolved 2DES and polarization-resolved 2DES (P-2DES) spectra in MATLAB using third-order response functions and orientational averaging.',
-        'Model excitation energy transfer kinetics in photosynthetic complexes (Chlorophyll a / b) and investigate vibrational polariton dynamics under strong cavity coupling.',
+        'Write MATLAB simulations for time-resolved 2DES and polarization-resolved 2DES (P-2DES) spectra using third-order response functions and orientational averaging.',
+        'Model excitation energy transfer kinetics in Chlorophyll a / b and explore vibrational polariton dynamics under cavity coupling.',
       ],
     },
     {
@@ -87,7 +87,7 @@ export const cvData = {
       organization: 'Evonik (SEA)',
       location: 'Singapore',
       highlights: [
-        'Conducted material science synthesis, analytical instrumentation, and experimental data analysis.',
+        'Assisted with material synthesis, routine analytical characterization, and experimental data analysis.',
       ],
     },
     {
@@ -96,7 +96,7 @@ export const cvData = {
       organization: 'Nanyang Technological University',
       location: 'Singapore',
       highlights: [
-        'Managed laboratory chemical inventory, logistics, and safety compliance.',
+        'Supported laboratory chemical inventory tracking, stock logistics, and routine safety compliance.',
       ],
     },
     {
@@ -105,7 +105,7 @@ export const cvData = {
       organization: 'NTU CCEB',
       location: 'Singapore',
       highlights: [
-        'Guide undergraduate chemistry cohorts through core physical and analytical chemistry coursework.',
+        'Help fellow undergraduates work through physical and analytical chemistry coursework and practice problems.',
       ],
     },
     {
@@ -114,7 +114,7 @@ export const cvData = {
       organization: 'Chinese Development Assistance Council (CDAC)',
       location: 'Singapore',
       highlights: [
-        'Mentored primary and secondary school students in STEM and exam preparation.',
+        'Tutored primary and secondary school students in science and mathematics.',
       ],
     },
   ] satisfies ExperienceEntry[],

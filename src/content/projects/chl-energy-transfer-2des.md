@@ -1,6 +1,6 @@
 ---
 title: '2DES Simulation of Chlorophyll a / b Excitation Energy Transfer'
-summary: 'MATLAB computational framework (URECA CCEB25093) simulating time-resolved 2D electronic spectra and excitation energy transfer kinetics between Chlorophyll a and Chlorophyll b.'
+summary: 'MATLAB simulation (URECA CCEB25093) of time-resolved 2D electronic spectra and excitation energy transfer kinetics between Chlorophyll a and Chlorophyll b.'
 year: 2026
 role: 'NTU URECA Programme (CCEB25093)'
 status: 'Research'
@@ -14,7 +14,7 @@ accent: '#2F6F4E'
 
 Light-harvesting complexes (LHCs) capture solar energy and transfer excitation across molecular networks with near-unity quantum efficiency on ultrafast timescales. Understanding these transient dynamics requires high-resolution, time-resolved techniques such as **Two-Dimensional Electronic Spectroscopy (2DES)**, which correlates excitation and detection frequencies via Fourier transformation.
 
-This **URECA** project (`CCEB25093`) at Nanyang Technological University develops a MATLAB-based computational framework to simulate excitation energy transfer kinetics in a coupled **Chlorophyll a / b** system.
+This **URECA** project (`CCEB25093`) at Nanyang Technological University uses MATLAB to simulate excitation energy transfer kinetics in a coupled **Chlorophyll a / b** system.
 
 ## Computational Workflow
 
@@ -26,7 +26,7 @@ This **URECA** project (`CCEB25093`) at Nanyang Technological University develop
 ## Key Insights & Results
 
 - Generated simulated **2D correlation maps of Chlorophyll a and b** across population waiting times from **`T = 0.0 ps` to `0.5 ps`**.
-- Successfully reproduced qualitative energy transfer dynamics between Chlorophyll a and b, establishing a clean theoretical baseline for excitation transport in a simplified two-level/two-site model.
+- Reproduced qualitative energy transfer between Chlorophyll a and b in a simplified two-site model.
 
 ## Limitations & Future Work
 

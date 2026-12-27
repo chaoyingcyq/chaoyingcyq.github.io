@@ -1,6 +1,6 @@
 ---
 title: 'Polarization-Resolved 2DES (P-2DES) Modeling of a Three-Level V-System'
-summary: 'Computational framework for simulating polarization-resolved two-dimensional electronic spectra of coupled three-level V-systems (H₂Pc) to isolate cross-peaks and electronic coherence pathways.'
+summary: 'MATLAB simulation of polarization-resolved two-dimensional electronic spectra for coupled three-level V-systems (H₂Pc).'
 year: 2026
 dateLabel: 'Aug 2026'
 role: 'Odyssey Research Programme · NTU SPMS'
@@ -17,7 +17,7 @@ links:
 
 Developed under the **NTU URECA** and **SPMS Odyssey Research Programmes** (School of Physical and Mathematical Sciences, NTU).
 
-This project builds a MATLAB computational framework to simulate polarization-resolved two-dimensional electronic spectroscopy (**P-2DES**) for a three-level **"V" system** (`|G⟩`, `|X⟩`, `|Y⟩`) modeled after metal-free phthalocyanine (**H₂Pc**), whose `Q_x` and `Q_y` transition dipoles are fixed in the molecular frame and orthogonal (`θ_αβ = 90°`).
+This project uses a MATLAB simulation to model polarization-resolved two-dimensional electronic spectroscopy (**P-2DES**) for a three-level **"V" system** (`|G⟩`, `|X⟩`, `|Y⟩`) based on metal-free phthalocyanine (**H₂Pc**), whose `Q_x` and `Q_y` transition dipoles are fixed in the molecular frame and orthogonal (`θ_αβ = 90°`).
 
 ## Polarization Schemes & Orientational Scaling
 

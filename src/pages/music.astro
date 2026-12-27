@@ -8,21 +8,21 @@ const initialEntry = musicGrid[0];
 
 <BaseLayout
   title="Music"
-  description="An interactive 3×3 listening wall of Baroque & orchestral repertoire, J-Rock, soundtracks, alt-rock, and study playlists."
+  description="A 3×3 music wall of classical repertoire, J-Rock & J-Pop, soundtracks, rock, and personal playlists."
 >
   <section class="container page-section">
     <div class="page-intro music-intro">
       <span class="section-eyebrow">Listening Wall · 3×3</span>
       <h1>Music</h1>
       <p>
-        Nine sleeves capturing what I listen to most. Click any tile to open its liner notes,
-        spotlight a mood, or shuffle a random pick.
+        Nine sleeves capturing what I listen to most. Click any tile to view notes and sample
+        tracks, filter by genre, or shuffle a random pick.
       </p>
     </div>
 
-    <!-- Mood Spotlight & Shuffle -->
+    <!-- Genre Spotlight & Shuffle -->
     <div class="filter-bar wall-controls">
-      <div class="filter-pills" role="group" aria-label="Spotlight a listening mood">
+      <div class="filter-pills" role="group" aria-label="Filter music by genre">
         <button type="button" class="pill-btn active" data-mood="All" aria-pressed="true">
           All 9
         </button>
@@ -71,7 +71,7 @@ const initialEntry = musicGrid[0];
         ))}
       </div>
 
-      <aside class="card inspector-card" aria-live="polite" aria-label="Selected sleeve liner notes">
+      <aside class="card inspector-card" aria-live="polite" aria-label="Selected sleeve notes">
         <div class="vinyl-stage">
           <div class="vinyl-disc" aria-hidden="true">
             <div class="vinyl-label" id="insp-vinyl-label" style={`background: ${initialEntry.palette[0]};`} />
@@ -93,12 +93,6 @@ const initialEntry = musicGrid[0];
 
           <h2 id="insp-title">{initialEntry.title}</h2>
           <p class="insp-artist" id="insp-artist">{initialEntry.artist}</p>
-
-          <p class="insp-context">
-            <span class="insp-context-label mono">When I listen</span>
-            <span id="insp-context">{initialEntry.context}</span>
-          </p>
-
           <p class="insp-note" id="insp-note">{initialEntry.note}</p>
 
           <div class="insp-tracks" id="insp-tracks">
@@ -120,7 +114,7 @@ const initialEntry = musicGrid[0];
     <!-- Compact Index Below -->
     <section class="section-block liner-index-section">
       <div class="section-header">
-        <h2>All 9 Liner Notes</h2>
+        <h2>All 9 Picks</h2>
         <span class="filter-count mono">Index 01–09</span>
       </div>
       <div class="liner-index-grid">
@@ -172,7 +166,6 @@ const initialEntry = musicGrid[0];
     title: string;
     artist: string;
     mood: string;
-    context: string;
     palette: [string, string];
     note: string;
     featuredTracks?: MusicTrack[];
@@ -191,7 +184,6 @@ const initialEntry = musicGrid[0];
   const inspMood = document.getElementById('insp-mood');
   const inspTitle = document.getElementById('insp-title');
   const inspArtist = document.getElementById('insp-artist');
-  const inspContext = document.getElementById('insp-context');
   const inspNote = document.getElementById('insp-note');
   const inspTracks = document.getElementById('insp-tracks');
   const inspVinylLabel = document.getElementById('insp-vinyl-label');
@@ -218,7 +210,6 @@ const initialEntry = musicGrid[0];
     if (inspMood) inspMood.textContent = entry.mood;
     if (inspTitle) inspTitle.textContent = entry.title;
     if (inspArtist) inspArtist.textContent = entry.artist;
-    if (inspContext) inspContext.textContent = entry.context;
     if (inspNote) inspNote.textContent = entry.note;
     if (inspVinylLabel) inspVinylLabel.style.background = entry.palette[0];
 
@@ -517,26 +508,6 @@ const initialEntry = musicGrid[0];
     margin: 0;
   }
 
-  .insp-context {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.86rem;
-    color: var(--ink-secondary);
-    padding: 0.6rem 0.75rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    margin: 0.25rem 0 0;
-  }
-
-  .insp-context-label {
-    font-size: 0.64rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-  }
-
   .insp-note {
     font-size: 0.92rem;
     color: var(--ink-secondary);
@@ -561,7 +532,7 @@ const initialEntry = musicGrid[0];
     text-overflow: ellipsis;
   }
 
-  /* Compact Liner Notes Index */
+  /* Compact Index */
   .liner-index-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

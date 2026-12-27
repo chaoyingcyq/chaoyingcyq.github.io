@@ -1,6 +1,6 @@
 import type { CoverPattern } from '../components/MusicCover.astro';
 
-export type MusicMood = 'Deep Focus' | 'High Momentum' | 'Narrative & Indie' | 'Study Playlists';
+export type MusicMood = 'Classical' | 'J-Rock & J-Pop' | 'Soundtracks' | 'Rock' | 'Playlists';
 
 export interface FeaturedTrack {
   title: string;
@@ -13,7 +13,6 @@ export interface MusicEntry {
   title: string;
   artist: string;
   mood: MusicMood;
-  context: string;
   palette: [string, string];
   pattern: CoverPattern;
   note: string;
@@ -21,10 +20,11 @@ export interface MusicEntry {
 }
 
 export const musicMoods: MusicMood[] = [
-  'Deep Focus',
-  'High Momentum',
-  'Narrative & Indie',
-  'Study Playlists',
+  'Classical',
+  'J-Rock & J-Pop',
+  'Soundtracks',
+  'Rock',
+  'Playlists',
 ];
 
 export const musicGrid: MusicEntry[] = [
@@ -33,11 +33,10 @@ export const musicGrid: MusicEntry[] = [
     index: '01',
     title: 'Baroque Repertoire',
     artist: 'J. S. Bach, Vivaldi, Handel & Telemann',
-    mood: 'Deep Focus',
-    context: 'Derivations, problem sets & careful reading',
+    mood: 'Classical',
     palette: ['#2F2B26', '#C8A96B'],
     pattern: 'rings',
-    note: 'Structured contrapuntal and concerto repertoire that keeps the mind calm, rhythmic, and locked in for long analytical stretches.',
+    note: 'Steady, structured Baroque concertos and suites that are easy to have on in the background.',
     featuredTracks: [
       {
         title: 'Brandenburg Concerto No. 3, BWV 1048',
@@ -54,11 +53,10 @@ export const musicGrid: MusicEntry[] = [
     index: '02',
     title: 'Orchestral & Classical',
     artist: 'Singapore Symphony Orchestra, Paganini & Chopin',
-    mood: 'Deep Focus',
-    context: 'Weekend resets & evening writing',
+    mood: 'Classical',
     palette: ['#5D3F46', '#E5CFC4'],
     pattern: 'arc',
-    note: 'From live Singapore Symphony Orchestra evenings to Chopin nocturnes and Paganini violin pieces. Expressive without pulling focus.',
+    note: 'Live Singapore Symphony Orchestra concerts, Chopin nocturnes, and Paganini violin pieces.',
     featuredTracks: [
       {
         title: 'Chopin: Nocturne No. 2',
@@ -74,12 +72,11 @@ export const musicGrid: MusicEntry[] = [
     id: 'yorushika',
     index: '03',
     title: 'Yorushika',
-    artist: 'Narrative J-Rock & J-Pop',
-    mood: 'Narrative & Indie',
-    context: 'Late afternoon walks & sketching ideas',
+    artist: 'J-Rock & J-Pop',
+    mood: 'J-Rock & J-Pop',
     palette: ['#22384F', '#7FA6C9'],
     pattern: 'horizon',
-    note: 'Literary songwriting, bright guitars, and bittersweet melodies that always make quiet commutes feel cinematic.',
+    note: 'Bright guitar arrangements, great storytelling, and melodies that are easy to replay.',
     featuredTracks: [
       {
         title: 'ただ君に晴れ',
@@ -96,11 +93,10 @@ export const musicGrid: MusicEntry[] = [
     index: '04',
     title: 'ONE OK ROCK & J-Rock',
     artist: 'ONE OK ROCK, THE ORAL CIGARETTES, RADWIMPS & kessoku band',
-    mood: 'High Momentum',
-    context: 'Powering through code & lab write-ups',
+    mood: 'J-Rock & J-Pop',
     palette: ['#1E4E5F', '#B6D5DC'],
     pattern: 'bars',
-    note: 'Driving guitar hooks and kinetic choruses for the stretch where you just need energy and forward momentum.',
+    note: 'Upbeat J-rock with strong guitar hooks and big choruses.',
     featuredTracks: [
       {
         title: 'The Beginning',
@@ -116,12 +112,11 @@ export const musicGrid: MusicEntry[] = [
     id: 'ado',
     index: '05',
     title: 'Ado',
-    artist: 'Vocaloid-Rooted J-Pop & Rock',
-    mood: 'High Momentum',
-    context: 'Quick adrenaline boosts between tasks',
+    artist: 'J-Pop & Rock',
+    mood: 'J-Rock & J-Pop',
     palette: ['#2E294E', '#C5B3E6'],
     pattern: 'prism',
-    note: 'Unmistakable vocal range and theatrical arrangements blending electronic production, rock, and Vocaloid energy.',
+    note: 'Standout vocals and high-energy arrangements mixing rock, pop, and Vocaloid influences.',
     featuredTracks: [
       {
         title: 'Usseewa',
@@ -138,11 +133,10 @@ export const musicGrid: MusicEntry[] = [
     index: '06',
     title: 'Anime & Film OSTs',
     artist: 'Sawano Hiroyuki, Evan Call, Kevin Penkin & Joe Hisaishi',
-    mood: 'Deep Focus',
-    context: 'Simulations, plotting & deep-work sprints',
+    mood: 'Soundtracks',
     palette: ['#27524A', '#93C5A3'],
     pattern: 'orbit',
-    note: 'Wide orchestral and synth scores, from Frieren and Made in Abyss to Studio Ghibli suites, that turn routine debugging into a montage.',
+    note: 'Orchestral and synth soundtracks from Frieren, Made in Abyss, and Studio Ghibli films.',
     featuredTracks: [
       {
         title: 'Zoltraak',
@@ -159,11 +153,10 @@ export const musicGrid: MusicEntry[] = [
     index: '07',
     title: 'Linkin Park',
     artist: 'Nu-Metal & Alt-Rock',
-    mood: 'High Momentum',
-    context: 'Late-stage debugging & workouts',
+    mood: 'Rock',
     palette: ['#8C4A32', '#E8D5B5'],
     pattern: 'diagonal',
-    note: 'A permanent staple: equal parts nostalgia and sheer energy when a stubborn script finally needs to cooperate.',
+    note: 'Long-time favorite and regular go-to for high-energy tracks and gym sessions.',
     featuredTracks: [
       {
         title: 'Faint',
@@ -180,11 +173,10 @@ export const musicGrid: MusicEntry[] = [
     index: '08',
     title: 'Alt-Rock & Pop-Punk',
     artist: 'Nothing But Thieves, Paramore & Fall Out Boy',
-    mood: 'Narrative & Indie',
-    context: 'Bus rides & unwinding after seminars',
+    mood: 'Rock',
     palette: ['#4A3B47', '#D6B8C8'],
     pattern: 'waves',
-    note: 'Soaring riffs and cathartic choruses spanning brooding indie rock to classic 2000s pop-punk staples.',
+    note: 'A mix of alt-rock riffs and 2000s pop-punk favorites.',
     featuredTracks: [
       {
         title: 'Amsterdam',
@@ -199,13 +191,12 @@ export const musicGrid: MusicEntry[] = [
   {
     id: 'study-playlists',
     index: '09',
-    title: 'Study Playlists',
+    title: 'Personal Playlists',
     artist: 'Library Focus & Analytical Focus & Momentum',
-    mood: 'Study Playlists',
-    context: 'Long library days & exam revision',
+    mood: 'Playlists',
     palette: ['#1D5B57', '#D9CDB8'],
     pattern: 'grid',
-    note: 'Two personal playlists built around steady tempo and minimal distraction: one for reading and writing, and one for derivations and MATLAB work.',
+    note: 'A couple of personal playlists I put together for quiet reading or working at the library.',
   },
 ];
 
