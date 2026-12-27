@@ -134,13 +134,14 @@ const currentRotation = musicGrid.slice(0, 2);
       </aside>
     </div>
 
-    <!-- News & Updates -->
+    <!-- Research -->
     <div class="section-block">
       <div class="section-header">
-        <h2>News &amp; Updates</h2>
+        <h2>Research</h2>
+        <a href={withBase('/cv#presentations')} class="section-more">Presentations &amp; CV →</a>
       </div>
       <ol class="news-list">
-        {profile.news.map((item) => (
+        {profile.researchHighlights.map((item) => (
           <li class="news-item">
             <span class="news-date mono">{item.date}</span>
             <div class="news-body">

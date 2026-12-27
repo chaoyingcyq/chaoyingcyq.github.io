@@ -4,9 +4,9 @@ export interface SocialLink {
   icon: 'github' | 'scholar' | 'orcid' | 'linkedin' | 'mail' | 'x';
 }
 
-export interface NewsItem {
+export interface ResearchHighlight {
   date: string;
-  category: 'Paper' | 'Poster' | 'Talk' | 'Software' | 'Milestone';
+  category: 'Research' | 'Poster' | 'Report' | 'Paper' | 'Talk';
   text: string;
   link?: {
     label: string;
@@ -42,7 +42,12 @@ export const profile = {
     { label: 'GitHub', href: 'https://github.com/chaoyingcyq', icon: 'github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/quahcy/', icon: 'linkedin' },
   ] as SocialLink[],
-  news: [
+  researchHighlights: [
+    {
+      date: 'Ongoing',
+      category: 'Research',
+      text: 'Computational modeling of two-dimensional electronic spectroscopy (2DES), polarization-resolved 2DES (P-2DES), and vibrational polariton dynamics under strong cavity coupling at NTU.',
+    },
     {
       date: 'Aug 2026',
       category: 'Poster',
@@ -51,16 +56,11 @@ export const profile = {
     },
     {
       date: 'Jun 2026',
-      category: 'Milestone',
-      text: 'Completed my URECA computational spectroscopy research report on 2DES simulations at NTU.',
+      category: 'Report',
+      text: 'Completed a URECA computational spectroscopy research report on 2DES simulations of Chlorophyll a/b excitation energy transfer.',
       link: { label: 'Explore 2DES simulation', href: '/projects/chl-energy-transfer-2des' },
     },
-    {
-      date: 'May 2026',
-      category: 'Milestone',
-      text: 'Inducted into the NTU SPMS Odyssey Research Programme.',
-    },
-  ] satisfies NewsItem[],
+  ] satisfies ResearchHighlight[],
   site: {
     title: 'Quah Chao Ying',
     description:
