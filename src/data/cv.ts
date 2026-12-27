@@ -144,6 +144,25 @@ export const cvData = {
   teaching: [] as TeachingEntry[],
   skills: [
     {
+      category: 'Wet Lab & Synthetic Chemistry',
+      items: [
+        'Quantitative solution preparation & serial dilutions',
+        'Volumetric & gravimetric analysis (titrations)',
+        'Material & organic synthesis',
+        'Extraction, recrystallization & vacuum filtration',
+        'Chemical inventory, waste management & lab safety compliance',
+      ],
+    },
+    {
+      category: 'Analytical & Spectroscopic Techniques',
+      items: [
+        'NMR spectral processing & interpretation (¹H, ¹³C)',
+        'UV-Vis & FT-IR spectroscopy',
+        'Optical spectroscopy & reaction kinetics',
+        'Chromatography & analytical characterization',
+      ],
+    },
+    {
       category: 'Scientific Computing & Data Analysis',
       items: [
         'MATLAB',
@@ -153,16 +172,8 @@ export const cvData = {
       ],
     },
     {
-      category: 'Chemistry & Spectroscopy Tools',
+      category: 'Chemistry & Spectroscopy Software',
       items: ['TopSpin', 'SpinWorks 4', 'GaussView', 'ChemDraw'],
-    },
-    {
-      category: 'Experimental & Analytical',
-      items: [
-        'Material synthesis',
-        'Analytical characterization',
-        'Optical spectroscopy fundamentals',
-      ],
     },
   ] satisfies SkillGroup[],
 };
