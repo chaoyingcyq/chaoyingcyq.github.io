@@ -1,47 +1,47 @@
 /* ==========================================================================
-   Editorial Academic Design System
-   Light: warm archival paper | Dark: warm obsidian
+   Himmel-Inspired Editorial Academic Design System
+   Light: cloak ivory & cerulean | Dark: starlit navy & Blue Moon Weed sky
    ========================================================================== */
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #faf9f6;
-  --bg-elevated: #f3f1ec;
+  --bg: #f7f9fc;
+  --bg-elevated: #edf2f9;
   --surface: #ffffff;
-  --surface-hover: #fcfbf9;
-  --ink: #1c1b19;
-  --ink-secondary: #3f3d38;
-  --muted: #57534e;
-  --border: #e7e5e0;
-  --border-strong: #d6d3cb;
-  --accent: #1d5b57;
-  --accent-hover: #144441;
-  --accent-soft: #e6f0ef;
-  --amber: #b45309;
-  --amber-soft: #fef3c7;
-  --shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.04), 0 1px 1px rgba(28, 27, 25, 0.03);
-  --shadow-md: 0 8px 24px -12px rgba(28, 27, 25, 0.12), 0 2px 6px -2px rgba(28, 27, 25, 0.05);
+  --surface-hover: #fafcff;
+  --ink: #18263a;
+  --ink-secondary: #344a66;
+  --muted: #617894;
+  --border: #dce6f2;
+  --border-strong: #c2d4e8;
+  --accent: #366ca3;
+  --accent-hover: #275382;
+  --accent-soft: #e6f0fa;
+  --amber: #9a7428;
+  --amber-soft: #f6efe0;
+  --shadow-sm: 0 1px 2px rgba(24, 38, 58, 0.05), 0 1px 1px rgba(24, 38, 58, 0.03);
+  --shadow-md: 0 8px 24px -12px rgba(24, 38, 58, 0.12), 0 2px 6px -2px rgba(24, 38, 58, 0.05);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #121210;
-  --bg-elevated: #191916;
-  --surface: #1b1b18;
-  --surface-hover: #22221e;
-  --ink: #f0efea;
-  --ink-secondary: #d4d1c9;
-  --muted: #a8a29e;
-  --border: #2a2925;
-  --border-strong: #3b3933;
-  --accent: #4fb3ab;
-  --accent-hover: #6cc9c2;
-  --accent-soft: rgba(79, 179, 171, 0.14);
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.15);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --bg: #0e1522;
+  --bg-elevated: #152033;
+  --surface: #18253a;
+  --surface-hover: #1f304a;
+  --ink: #f0f5fb;
+  --ink-secondary: #ccd9e8;
+  --muted: #8ea5c0;
+  --border: #253652;
+  --border-strong: #344c70;
+  --accent: #82b8ec;
+  --accent-hover: #a2ccf4;
+  --accent-soft: rgba(130, 184, 236, 0.15);
+  --amber: #dec07d;
+  --amber-soft: rgba(222, 192, 125, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.58);
 }
 
 :root {
@@ -348,7 +348,7 @@ pre code {
 }
 
 [data-theme='dark'] .btn-primary {
-  color: #0d1615;
+  color: #0e1522;
 }
 
 .btn-primary:hover {
@@ -358,7 +358,7 @@ pre code {
 }
 
 [data-theme='dark'] .btn-primary:hover {
-  color: #0d1615;
+  color: #0e1522;
 }
 
 .btn-sm {
@@ -549,7 +549,7 @@ pre code {
   height: 30px;
   border-radius: 7px;
   background: var(--accent);
-  color: #faf9f6;
+  color: #f7f9fc;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -561,7 +561,7 @@ pre code {
 }
 
 [data-theme='dark'] .brand-mark {
-  color: #121210;
+  color: #0e1522;
 }
 
 .header-right {

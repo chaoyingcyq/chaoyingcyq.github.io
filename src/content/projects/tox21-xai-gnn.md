@@ -8,7 +8,7 @@ status: 'Coursework'
 tags: ['Coursework', 'PyTorch', 'GNN', 'LightGBM', 'SHAP']
 featured: false
 order: 3
-accent: '#B45309'
+accent: '#9A7428'
 ---
 
 ## Overview

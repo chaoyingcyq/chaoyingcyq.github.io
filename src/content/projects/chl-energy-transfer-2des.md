@@ -7,7 +7,7 @@ status: 'Research'
 tags: ['Physical Chemistry', '2DES', 'Kinetics', 'MATLAB']
 featured: true
 order: 2
-accent: '#2F6F4E'
+accent: '#5C92C9'
 ---
 
 ## Motivation

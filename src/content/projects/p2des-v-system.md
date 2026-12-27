@@ -8,7 +8,7 @@ status: 'Poster'
 tags: ['Ultrafast Spectroscopy', '2DES', 'MATLAB', 'Nonlinear Optics']
 featured: true
 order: 1
-accent: '#1D5B57'
+accent: '#366CA3'
 links:
   code: 'https://github.com/chaoyingcyq/p2des-3lvs-simulation'
 ---

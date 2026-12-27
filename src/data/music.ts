@@ -290,7 +290,7 @@ export const musicGrid: MusicEntry[] = [
     title: '10-Track Playlist',
     artist: '10 songs · 39 min',
     mood: 'Playlists',
-    palette: ['#1D5B57', '#D9CDB8'],
+    palette: ['#366CA3', '#DCE9F7'],
     pattern: 'grid',
     note: 'Ten tracks put together from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock.',
     anchor: {
