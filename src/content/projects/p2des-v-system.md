@@ -53,5 +53,6 @@ Key linear combinations:
 ## Selected References
 
 - Hamm, P. & Zanni, M. *Concepts and Methods of 2D Infrared Spectroscopy*, Cambridge University Press (2011).
+- Prasad, S. et al. *J. Chem. Phys.* **2026**, 164, 024202.
 - Nguyen, H. L. et al. *ChemPhysChem* **2026**, 27, e202500903.
 - Jena, S. et al. *J. Phys. Chem. B* **2023**, 127, 7339–7352.
