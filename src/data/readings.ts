@@ -1,7 +1,8 @@
 export type ReadingCategory =
   | 'Ultrafast Spectroscopy & Physical Chemistry'
   | 'Philosophy & Science'
-  | 'Fiction';
+  | 'Fiction'
+  | 'Light Novels, Manga & Anime';
 
 export type ReadingStatus = 'Currently Reading' | 'Essential' | 'Recommended';
 
@@ -20,6 +21,7 @@ export const readingCategories: ReadingCategory[] = [
   'Ultrafast Spectroscopy & Physical Chemistry',
   'Philosophy & Science',
   'Fiction',
+  'Light Novels, Manga & Anime',
 ];
 
 export const readings: ReadingItem[] = [
@@ -90,5 +92,47 @@ export const readings: ReadingItem[] = [
     category: 'Fiction',
     status: 'Recommended',
     tags: ['Classics', 'Gothic'],
+  },
+  {
+    title: 'Mushoku Tensei: Jobless Reincarnation',
+    author: 'Rifujin na Magonote',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Light Novel', 'Fantasy'],
+  },
+  {
+    title: "Frieren: Beyond Journey's End",
+    author: 'Kanehito Yamada & Tsukasa Abe',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Manga', 'Anime', 'Fantasy'],
+  },
+  {
+    title: 'Fate/stay night',
+    author: 'Kinoko Nasu (Type-Moon)',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Visual Novel', 'Anime', 'Fantasy'],
+  },
+  {
+    title: 'Fate/Zero',
+    author: 'Gen Urobuchi',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Light Novel', 'Anime', 'Fantasy'],
+  },
+  {
+    title: 'Overgeared',
+    author: 'Park Saenal',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Web Novel', 'Manhwa', 'Fantasy'],
+  },
+  {
+    title: 'Katekyo Hitman Reborn!',
+    author: 'Akira Amano',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Manga', 'Anime'],
   },
 ];
