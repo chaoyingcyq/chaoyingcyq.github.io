@@ -7,6 +7,98 @@ export interface FeaturedTrack {
   url: string;
 }
 
+export interface PlaylistTrack {
+  num: string;
+  title: string;
+  artist: string;
+  tag: string;
+  duration: string;
+  url: string;
+}
+
+export const tenTrackPlaylist: PlaylistTrack[] = [
+  {
+    num: '01',
+    title: 'Brandenburg Concerto No. 3 in G Major, BWV 1048: III. Allegro',
+    artist: 'Johann Sebastian Bach, London Philharmonic Orchestra',
+    tag: 'Classical',
+    duration: '5:45',
+    url: 'https://open.spotify.com/track/7Htuvd99oJ6sv3cwNVkSte',
+  },
+  {
+    num: '02',
+    title: 'Experience',
+    artist: 'Ludovico Einaudi, Daniel Hope, I Virtuosi Italiani',
+    tag: 'Instrumental',
+    duration: '5:15',
+    url: 'https://open.spotify.com/track/1BncfTJAWxrsxyT9culBrj',
+  },
+  {
+    num: '03',
+    title: 'Palladio: I. Allegretto',
+    artist: 'Karl Jenkins, London Symphony Orchestra',
+    tag: 'Orchestral',
+    duration: '3:47',
+    url: 'https://open.spotify.com/track/4FycxLfl7H5CQnqw9J6LXZ',
+  },
+  {
+    num: '04',
+    title: 'Zanarkand',
+    artist: 'Nobuo Uematsu',
+    tag: 'Soundtrack',
+    duration: '3:05',
+    url: 'https://open.spotify.com/track/5NP9bhvIp2XGY3Xl0ICAub',
+  },
+  {
+    num: '05',
+    title: 'The Last Smile',
+    artist: 'Joe Hisaishi, Royal Philharmonic Orchestra',
+    tag: 'Soundtrack',
+    duration: '2:20',
+    url: 'https://open.spotify.com/track/162Nwflqsrb2vpMsUZwp6Y',
+  },
+  {
+    num: '06',
+    title: 'Zoltraak',
+    artist: 'Evan Call',
+    tag: 'Soundtrack',
+    duration: '2:21',
+    url: 'https://open.spotify.com/track/3IQfe1CaR2vuk3CJwjTDCz',
+  },
+  {
+    num: '07',
+    title: '晴る (Haru)',
+    artist: 'Yorushika',
+    tag: 'J-Rock',
+    duration: '4:33',
+    url: 'https://open.spotify.com/track/6kFIakexzgsZwsfWDmb36o',
+  },
+  {
+    num: '08',
+    title: 'The Beginning',
+    artist: 'ONE OK ROCK',
+    tag: 'J-Rock',
+    duration: '4:53',
+    url: 'https://open.spotify.com/track/2vAuqfENmrnySgcKHAwsZJ',
+  },
+  {
+    num: '09',
+    title: 'If I Get High',
+    artist: 'Nothing But Thieves',
+    tag: 'Alt-Rock',
+    duration: '3:27',
+    url: 'https://open.spotify.com/track/15I2gq8Nill5zwxabTFD6f',
+  },
+  {
+    num: '10',
+    title: 'Leave Out All The Rest',
+    artist: 'Linkin Park',
+    tag: 'Rock',
+    duration: '3:29',
+    url: 'https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V',
+  },
+];
+
 export interface MusicEntry {
   id: string;
   index: string;
@@ -191,12 +283,12 @@ export const musicGrid: MusicEntry[] = [
   {
     id: 'study-playlists',
     index: '09',
-    title: 'Personal Playlists',
-    artist: 'Library Focus & Analytical Focus & Momentum',
+    title: '10-Track Playlist',
+    artist: '10 songs · 39 min',
     mood: 'Playlists',
     palette: ['#1D5B57', '#D9CDB8'],
     pattern: 'grid',
-    note: 'A couple of personal playlists I put together for quiet reading or working at the library.',
+    note: 'Ten tracks put together from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock. See the full tracklist below.',
   },
 ];
 
