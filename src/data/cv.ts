@@ -127,7 +127,7 @@ export const cvData = {
         'DISCOVER URECA Poster Exhibition & 2026 URECA / Odyssey Research Programme Poster Competition, SPMS, NTU',
       highlight: 'Poster',
       abstract:
-        'This work simulates polarization-resolved 2DES (P-2DES) for a three-level V-system representing metal-free phthalocyanine (H2Pc) with orthogonal Qx and Qy transition dipoles. Using isotropic orientational scaling factors for parallel (S∥ = ⟨ZZZZ⟩) and perpendicular (S⊥ = ⟨ZZXX⟩) signals, third-order response functions under the second-order cumulant approximation are simulated in MATLAB at Tw = 0.1 ps to form cross-peak (S_CP = −S∥ + 3S⊥), diagonal-peak (S_DP = 2S∥ − S⊥), and magic-angle (S_MA = S∥ + 2S⊥) spectra, removing dominant diagonal backgrounds to isolate weak cross-peak coupling features.',
+        'This work simulates polarization-resolved 2DES (P-2DES) for a three-level V-system representing metal-free phthalocyanine ($\\mathrm{H_2Pc}$) with orthogonal $Q_x$ and $Q_y$ transition dipoles. Using isotropic orientational scaling factors for parallel ($S_\\parallel = \\langle ZZZZ \\rangle$) and perpendicular ($S_\\perp = \\langle ZZXX \\rangle$) signals, third-order response functions under the second-order cumulant approximation are simulated in MATLAB at $T_w = 0.1\\ \\mathrm{ps}$ to form cross-peak ($S_{\\mathrm{CP}} = -S_\\parallel + 3S_\\perp$), diagonal-peak ($S_{\\mathrm{DP}} = 2S_\\parallel - S_\\perp$), and magic-angle ($S_{\\mathrm{MA}} = S_\\parallel + 2S_\\perp$) spectra, removing dominant diagonal backgrounds to isolate weak cross-peak coupling features.',
     },
     {
       date: 'Feb–Mar 2026',
@@ -137,7 +137,7 @@ export const cvData = {
         'NTU URECA Research Abstract & Symposium Poster',
       highlight: 'Poster',
       abstract:
-        'This project develops a MATLAB computational framework to simulate ultrafast excitation energy transfer in a coupled Chlorophyll a and Chlorophyll b system. By diagonalizing the two-state kinetic rate matrix and applying 2D Fourier transforms, the model produces simulated 2D correlation maps across waiting times T = 0.0 to 0.5 ps, establishing a baseline for studying photosynthetic energy transfer before extending to stochastic Liouville equations for line broadening and spectral diffusion.',
+        'This project develops a MATLAB computational framework to simulate ultrafast excitation energy transfer in a coupled Chlorophyll a and Chlorophyll b system. By diagonalizing the two-state kinetic rate matrix and applying 2D Fourier transforms, the model produces simulated 2D correlation maps across waiting times $T = 0.0$ to $0.5\\ \\mathrm{ps}$, establishing a baseline for studying photosynthetic energy transfer before extending to stochastic Liouville equations for line broadening and spectral diffusion.',
     },
   ] as PresentationEntry[],
   awards: [] as AwardEntry[],

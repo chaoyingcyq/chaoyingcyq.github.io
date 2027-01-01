@@ -6,22 +6,22 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f2fafd;
-  --bg-elevated: #e1f2f9;
+  --bg: #f7f7f5;
+  --bg-elevated: #e2e7ee;
   --surface: #ffffff;
-  --surface-hover: #f7fcfe;
+  --surface-hover: #f6f8fb;
   --ink: #002c4a;
   --ink-secondary: #134160;
   --muted: #365f7a;
-  --border: #cbe5f1;
-  --border-strong: #a5d3e9;
+  --border: #cdd5df;
+  --border-strong: #b1bdcc;
   --accent: #146292;
   --accent-hover: #0b4a72;
-  --accent-soft: #d7eef6;
+  --accent-soft: #dfe9f2;
   --amber: #785716;
   --amber-soft: #f7f0df;
   --shadow-sm: 0 1px 2px rgba(0, 44, 74, 0.05), 0 1px 1px rgba(0, 44, 74, 0.03);
-  --shadow-md: 0 8px 24px -12px rgba(0, 44, 74, 0.14), 0 2px 6px -2px rgba(0, 44, 74, 0.05);
+  --shadow-md: 0 8px 24px -12px rgba(0, 44, 74, 0.12), 0 2px 6px -2px rgba(0, 44, 74, 0.04);
 }
 
 [data-theme='dark'] {
@@ -531,6 +531,24 @@ pre code {
   font-size: 0.85rem;
   line-height: 1.55;
   color: var(--muted);
+}
+
+.katex {
+  font-size: 1.03em;
+  color: inherit;
+}
+
+.katex-display {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.prose figcaption i,
+.prose figcaption sub,
+.prose figcaption sup {
+  font-family: var(--font-serif);
 }
 
 /* Header */

@@ -18,25 +18,28 @@ This **URECA** project (`CCEB25093`) at Nanyang Technological University uses MA
 
 ## Computational Workflow
 
-1. **Define parameters:** transition energies and forward/backward transfer rates for a coupled two-state model (`A ⇌ B`).
-2. **Diagonalize the kinetic rate matrix** `R = [−k_AB, k_BA; k_AB, −k_BA]` to compute analytical population propagation `p(t) = X exp(Λt) X⁻¹ p(0)`.
-3. **Simulate pump–probe signal:** compute waiting-time evolution and time-domain interferograms across coherence time `τ` and population time `T`.
-4. **2D Fourier transform:** map `S(τ, T, ω_t)` into frequency–frequency correlation plots `S(ω_τ, T, ω_t)` to track diagonal peak decay and cross-peak growth.
+1. **Define parameters:** transition energies and forward/backward transfer rates for a coupled two-state model ($A \rightleftharpoons B$).
+2. **Diagonalize the kinetic rate matrix** to compute analytical population propagation:
+
+$$\mathbf{R} = \begin{pmatrix} -k_{AB} & k_{BA} \\ k_{AB} & -k_{BA} \end{pmatrix}, \qquad \mathbf{p}(t) = \mathbf{X}\exp(\mathbf{\Lambda} t)\mathbf{X}^{-1}\mathbf{p}(0)$$
+
+3. **Simulate pump–probe signal:** compute waiting-time evolution and time-domain interferograms across coherence time $\tau$ and population time $T$.
+4. **2D Fourier transform:** map $S(\tau, T, \omega_t)$ into frequency–frequency correlation plots $S(\omega_\tau, T, \omega_t)$ to track diagonal peak decay and cross-peak growth.
 
 ## Key Insights & Results
 
-- Generated simulated **2D correlation maps of Chlorophyll a and b** across population waiting times from **`T = 0.0 ps` to `0.5 ps`**.
+- Generated simulated **2D correlation maps of Chlorophyll a and b** across population waiting times from $T = 0.0\ \mathrm{ps}$ to $0.5\ \mathrm{ps}$.
 - Reproduced qualitative energy transfer between Chlorophyll a and b in a simplified two-site model.
 
 <figure>
   <img src="/figures/chl-ab-kinetics.svg" alt="Two-state Chlorophyll a and b 2DES maps at waiting times T = 0.0, 0.2, and 0.5 ps alongside analytical population transfer kinetics curves." />
-  <figcaption>Top: illustrative two-state 2DES correlation maps generated from the analytical propagator <code>P(T) = X exp(ΛT) X⁻¹</code> at <code>T = 0.0, 0.2, and 0.5 ps</code> (homogeneous Lorentzian linewidth <code>γ = 80 cm⁻¹</code>, downhill rate <code>k(b→a) = 2.00 ps⁻¹</code>, detailed-balance uphill rate <code>k(a→b) = 0.23 ps⁻¹</code> at 300 K). As <code>T</code> increases, the <code>Chl b</code> diagonal peak decays while the downhill <code>b → a</code> cross peak grows. Bottom: analytical population curves for initial <code>Chl b</code> excitation.</figcaption>
+  <figcaption>Top: illustrative two-state 2DES correlation maps generated from the analytical propagator <b>P</b>(<i>T</i>) = <b>X</b> exp(<b>Λ</b><i>T</i>) <b>X</b><sup>−1</sup> at <i>T</i> = 0.0, 0.2, and 0.5 ps (homogeneous Lorentzian linewidth <i>γ</i> = 80 cm<sup>−1</sup>, downhill rate <i>k</i><sub>b→a</sub> = 2.00 ps<sup>−1</sup>, detailed-balance uphill rate <i>k</i><sub>a→b</sub> = 0.23 ps<sup>−1</sup> at 300 K). As <i>T</i> increases, the Chl b diagonal peak decays while the downhill b → a cross peak grows. Bottom: analytical population curves for initial Chl b excitation.</figcaption>
 </figure>
 
 ## Key Model Parameters
 
-- **`k_BA` and `k_AB` (`2.00`, `0.23 ps⁻¹`):** Downhill (`Chl b → Chl a`) and uphill (`Chl a → Chl b`) transfer rates in the kinetic rate matrix `R`, linked by detailed balance at `300 K`.
-- **Coherence time `τ` and waiting time `T`:** `τ` sets the excitation axis (`ω_τ`) after Fourier transformation, while `T` steps the population evolution that drives diagonal decay and cross-peak growth.
+- **$k_{b\to a}$ and $k_{a\to b}$ ($2.00$, $0.23\ \mathrm{ps}^{-1}$):** Downhill ($\mathrm{Chl}\ b \to \mathrm{Chl}\ a$) and uphill ($\mathrm{Chl}\ a \to \mathrm{Chl}\ b$) transfer rates in the kinetic rate matrix $\mathbf{R}$, linked by detailed balance at $300\ \mathrm{K}$.
+- **Coherence time $\tau$ and waiting time $T$:** $\tau$ sets the excitation axis ($\omega_\tau$) after Fourier transformation, while $T$ steps the population evolution that drives diagonal decay and cross-peak growth.
 
 ## Limitations & Future Work
 

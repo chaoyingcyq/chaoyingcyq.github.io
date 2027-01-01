@@ -25,7 +25,7 @@ export const profile = {
   // Add your email here when you'd like it displayed in the footer and print CV.
   email: '',
   // Set `avatar` to '/avatar.jpg' after placing your photo in `public/avatar.jpg`.
-  avatar: '',
+  avatar: '/avatar.jpg',
   shortBio:
     'Year 3 Chemistry undergraduate at NTU (minor in Physics), working on MATLAB simulations of ultrafast 2D spectroscopy.',
   bio: [

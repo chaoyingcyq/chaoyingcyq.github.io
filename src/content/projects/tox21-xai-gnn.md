@@ -51,11 +51,11 @@ Accuracy and balanced accuracy were omitted intentionally because of the `5.79%`
 
 Post-hoc analyses were evaluated on **`100` test molecules** (`10` actives, each with at least `3` atoms), comparing both attribution methods in logit/log-odds space.
 
-- **Low Inter-Method Agreement:** Mean signed Spearman rank correlation between Tree-SHAP and Integrated Gradients was **`0.1247`**, and mean unsigned (`|score|`) correlation was **`-0.0344`**. The two methods did not reliably highlight the same atoms.
+- **Low Inter-Method Agreement:** Mean signed Spearman rank correlation between Tree-SHAP and Integrated Gradients was **`0.1247`**, and mean unsigned ($|\text{score}|$) correlation was **`-0.0344`**. The two methods did not reliably highlight the same atoms.
 - **SMARTS Toxicophore Alignment (`8` alerts, `26` molecules, top `20%` attributed atoms):**
-  - **GNN + IG:** Mean recall **`0.360`** vs. random **`0.239`** (precision `0.341` vs. `0.284`), performing strongest on **aromatic amines** (`0.917`, `n = 6`), **nitro groups** (`0.500`, `n = 4`), and **epoxides** (`0.500`, `n = 2`).
-  - **LightGBM + SHAP:** Mean recall **`0.272`** vs. random **`0.232`** (precision `0.322` vs. `0.277`), performing strongest on **alkyl halides** (`0.396`, `n = 4`).
-- **Deletion Faithfulness (mean `|ΔP(toxic)|` AUC across `11` deletion fractions):**
+  - **GNN + IG:** Mean recall **`0.360`** vs. random **`0.239`** (precision `0.341` vs. `0.284`), performing strongest on **aromatic amines** (`0.917`, $n = 6$), **nitro groups** (`0.500`, $n = 4$), and **epoxides** (`0.500`, $n = 2$).
+  - **LightGBM + SHAP:** Mean recall **`0.272`** vs. random **`0.232`** (precision `0.322` vs. `0.277`), performing strongest on **alkyl halides** (`0.396`, $n = 4$).
+- **Deletion Faithfulness (mean $|\Delta P(\text{toxic})|$ AUC across `11` deletion fractions):**
   - **GNN + IG:** **`0.2708`** vs. random atom deletion **`0.1877`** (clearer faithfulness gap).
   - **LightGBM + SHAP:** **`0.0589`** vs. random bit deletion **`0.0482`** (smaller gap).
-- **Counterfactual Edit Validity (`5` true actives with `gnn_prob ≥ 0.5`):** Single-step heuristic edits flipped GNN predictions below `0.5` via heteroatom-to-carbon replacements (`S`, `O`, `F`, or `N` to `C`), including dropping one predicted probability from `0.7122` to `0.1169`. However, **`0` of `5`** edits touched any of the `8` SMARTS structural alerts, underscoring the gap between naive graph perturbations and chemically realistic medicinal-chemistry modifications.
+- **Counterfactual Edit Validity (`5` true actives with $P_{\mathrm{GNN}} \ge 0.5$):** Single-step heuristic edits flipped GNN predictions below `0.5` via heteroatom-to-carbon replacements (`S`, `O`, `F`, or `N` to `C`), including dropping one predicted probability from `0.7122` to `0.1169`. However, **`0` of `5`** edits touched any of the `8` SMARTS structural alerts, underscoring the gap between naive graph perturbations and chemically realistic medicinal-chemistry modifications.
