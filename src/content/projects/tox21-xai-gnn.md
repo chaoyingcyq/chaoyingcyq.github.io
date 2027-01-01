@@ -5,7 +5,7 @@ year: 2026
 dateLabel: 'Oct 2026'
 role: 'CM4044 Module Project (3-Person Team)'
 status: 'Coursework'
-tags: ['Coursework', 'PyTorch', 'GNN', 'LightGBM', 'SHAP']
+tags: ['Python', 'XAI']
 featured: false
 order: 3
 accent: '#9A7428'

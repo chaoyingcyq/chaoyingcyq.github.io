@@ -7,7 +7,7 @@ const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order || b.data.year - a.data.year
 );
 
-const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort();
+const groups = ['Research', 'Coursework'] as const;
 ---
 
 <BaseLayout
@@ -25,13 +25,13 @@ const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort()
     </div>
 
     <div class="filter-bar">
-      <div class="filter-pills" role="group" aria-label="Filter projects by tag">
-        <button type="button" class="pill-btn active" data-tag="All" aria-pressed="true">
+      <div class="filter-pills" role="group" aria-label="Filter projects by category">
+        <button type="button" class="pill-btn active" data-group-filter="All" aria-pressed="true">
           All
         </button>
-        {allTags.map((tag) => (
-          <button type="button" class="pill-btn" data-tag={tag} aria-pressed="false">
-            {tag}
+        {groups.map((group) => (
+          <button type="button" class="pill-btn" data-group-filter={group} aria-pressed="false">
+            {group}
           </button>
         ))}
       </div>
@@ -44,7 +44,7 @@ const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort()
       {projects.map((project) => (
         <article
           class="card card-interactive project-card"
-          data-tags={JSON.stringify(project.data.tags)}
+          data-group={project.data.status === 'Coursework' ? 'Coursework' : 'Research'}
           style={project.data.accent ? `--card-accent: ${project.data.accent};` : undefined}
         >
           <div class="project-accent-bar" aria-hidden="true" />
@@ -123,25 +123,25 @@ const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort()
 </BaseLayout>
 
 <script>
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-group-filter]'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.project-card'));
   const countEl = document.getElementById('project-count');
   const emptyEl = document.getElementById('projects-empty');
 
   const total = cards.length;
 
-  function applyFilter(selectedTag: string) {
+  function applyFilter(selectedGroup: string) {
     let visible = 0;
 
     for (const card of cards) {
-      const tags: string[] = JSON.parse(card.dataset.tags ?? '[]');
-      const matches = selectedTag === 'All' || tags.includes(selectedTag);
+      const group = card.dataset.group ?? '';
+      const matches = selectedGroup === 'All' || group === selectedGroup;
       card.hidden = !matches;
       if (matches) visible += 1;
     }
 
     for (const btn of buttons) {
-      const isActive = btn.dataset.tag === selectedTag;
+      const isActive = btn.dataset.groupFilter === selectedGroup;
       btn.classList.toggle('active', isActive);
       btn.setAttribute('aria-pressed', String(isActive));
     }
@@ -156,7 +156,7 @@ const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort()
 
   for (const btn of buttons) {
     btn.addEventListener('click', () => {
-      applyFilter(btn.dataset.tag ?? 'All');
+      applyFilter(btn.dataset.groupFilter ?? 'All');
     });
   }
 </script>

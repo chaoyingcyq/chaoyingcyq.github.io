@@ -5,7 +5,7 @@ year: 2026
 dateLabel: 'Aug 2026'
 role: 'Odyssey Research Programme · NTU SPMS'
 status: 'Poster'
-tags: ['Ultrafast Spectroscopy', '2DES', 'MATLAB', 'Nonlinear Optics']
+tags: ['2DES', 'MATLAB']
 featured: true
 order: 1
 accent: '#146292'

@@ -4,7 +4,7 @@ summary: 'MATLAB simulation (URECA CCEB25093) of time-resolved 2D electronic spe
 year: 2026
 role: 'NTU URECA Programme (CCEB25093)'
 status: 'Research'
-tags: ['Physical Chemistry', '2DES', 'Kinetics', 'MATLAB']
+tags: ['2DES', 'MATLAB']
 featured: true
 order: 2
 accent: '#35A6E0'
