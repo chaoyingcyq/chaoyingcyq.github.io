@@ -5,8 +5,9 @@ import { musicGrid, musicMoods } from '../data/music';
 import {
   topSongs2026,
   topSongCategories,
-  topSongsTotalDuration,
+  topSongsStats,
 } from '../data/topSongs2026';
+import { withBase } from '../utils/paths';
 
 const initialEntry = musicGrid[0];
 const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
@@ -14,15 +15,15 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 
 <BaseLayout
   title="Music"
-  description="Curated listening wall featuring rock, J-rock, hololive, Hamilton, soundtracks, classical, and my Spotify Top Songs 2026."
+  description="Curated listening wall with real album art, inline Spotify preview player, and interactive Spotify Top Songs 2026 stats."
 >
-  <section class="container page-section">
+  <section class="container page-section music-page">
     <div class="page-intro music-intro">
       <span class="section-eyebrow">Listening Wall</span>
       <h1>Music</h1>
       <p>
         Curated sleeves across what I keep coming back to, plus my full Spotify Top Songs 2026
-        below. Click any tile for notes and sample tracks, filter by genre, or shuffle a pick.
+        below. Click any sleeve for notes and playable previews, or explore the 2026 audio stats.
       </p>
     </div>
 
@@ -66,7 +67,16 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
             aria-label={`${item.index}: ${item.title} (${item.mood})`}
           >
             <div class="sleeve-art">
-              <MusicCover palette={item.palette} pattern={item.pattern} title={item.title} />
+              {item.cover ? (
+                <img
+                  src={withBase(item.cover)}
+                  alt={`Cover artwork for ${item.title}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <MusicCover palette={item.palette} pattern={item.pattern} title={item.title} />
+              )}
             </div>
             <span class="sleeve-index mono" aria-hidden="true">{item.index}</span>
             <div class="sleeve-caption">
@@ -85,7 +95,15 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
           <div class="inspector-cover" id="insp-cover">
             {musicGrid.map((item, idx) => (
               <div class="insp-cover-layer" data-cover-id={item.id} hidden={idx !== 0}>
-                <MusicCover palette={item.palette} pattern={item.pattern} title={`insp-${item.title}`} />
+                {item.cover ? (
+                  <img
+                    src={withBase(item.cover)}
+                    alt={`Cover artwork for ${item.title}`}
+                    decoding="async"
+                  />
+                ) : (
+                  <MusicCover palette={item.palette} pattern={item.pattern} title={`insp-${item.title}`} />
+                )}
               </div>
             ))}
           </div>
@@ -110,14 +128,16 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
               </a>
             )}
             {initialEntry.featuredTracks?.map((track) => (
-              <a
-                href={track.url}
-                class="btn btn-sm track-pill"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                class="btn btn-sm track-pill play-trigger"
+                data-play-id={track.trackId}
+                data-play-title={track.title}
+                data-play-artist={initialEntry.title}
+                data-play-url={track.url}
               >
-                <span aria-hidden="true">♪</span> {track.title} ↗
-              </a>
+                <span aria-hidden="true">▶</span> {track.title}
+              </button>
             ))}
           </div>
         </div>
@@ -128,9 +148,66 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     <section id="top-2026" class="section-block">
       <div class="section-header">
         <h2>Top Songs 2026</h2>
-        <span class="filter-count mono">{topSongs2026.length} songs · {topSongsTotalDuration}</span>
+        <span class="filter-count mono">
+          {topSongsStats.totalCount} songs · {topSongsStats.totalDuration}
+        </span>
       </div>
 
+      <!-- 2026 Listening Profile -->
+      <div class="card profile-card">
+        <div class="profile-metrics">
+          <div class="metric">
+            <span class="metric-value mono">{topSongsStats.totalCount}</span>
+            <span class="metric-label">Top tracks</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value mono">{topSongsStats.totalDuration}</span>
+            <span class="metric-label">Total runtime</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value mono">{topSongsStats.avgBpm}</span>
+            <span class="metric-label">Avg BPM</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value mono">{topSongsStats.avgEnergy}%</span>
+            <span class="metric-label">Avg energy</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value mono">{topSongsStats.yearMin}–{topSongsStats.yearMax}</span>
+            <span class="metric-label">Release span</span>
+          </div>
+        </div>
+
+        <div class="genre-bar-wrap">
+          <div class="genre-bar" role="group" aria-label="2026 genre breakdown bar">
+            {topSongsStats.categoryBreakdown.map((seg) => (
+              <button
+                type="button"
+                class="genre-seg"
+                style={`flex-grow: ${seg.count}; background-color: ${seg.color};`}
+                data-top-cat-jump={seg.category}
+                title={`${seg.category}: ${seg.count} tracks (${seg.pct}%)`}
+                aria-label={`Filter Top Songs 2026 by ${seg.category} (${seg.count} tracks)`}
+              />
+            ))}
+          </div>
+          <div class="genre-legend">
+            {topSongsStats.categoryBreakdown.map((seg) => (
+              <button
+                type="button"
+                class="legend-item"
+                data-top-cat-jump={seg.category}
+              >
+                <span class="legend-dot" style={`background-color: ${seg.color};`} aria-hidden="true" />
+                <span class="legend-name">{seg.category}</span>
+                <span class="mono legend-count">{seg.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pills, Search & Sort -->
       <div class="top-controls">
         <div class="filter-pills" role="group" aria-label="Filter Top Songs 2026 by category">
           <button type="button" class="pill-btn active" data-top-cat="All" aria-pressed="true">
@@ -143,14 +220,27 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
           ))}
         </div>
 
-        <div class="search-wrap">
-          <label for="top-song-search" class="visually-hidden">Search Top Songs 2026</label>
-          <input
-            id="top-song-search"
-            type="search"
-            placeholder="Search track, artist, or album..."
-            autocomplete="off"
-          />
+        <div class="top-tools">
+          <div class="search-wrap">
+            <label for="top-song-search" class="visually-hidden">Search Top Songs 2026</label>
+            <input
+              id="top-song-search"
+              type="search"
+              placeholder="Search track, artist, or album..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="sort-wrap">
+            <label for="top-song-sort" class="visually-hidden">Sort tracks</label>
+            <select id="top-song-sort">
+              <option value="rank">Sort: Spotify Rank</option>
+              <option value="bpm">Sort: Fastest (BPM)</option>
+              <option value="energy">Sort: Highest Energy</option>
+              <option value="valence">Sort: Most Upbeat</option>
+              <option value="year">Sort: Newest Releases</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -163,7 +253,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
       <div class="card playlist-card">
         <ol class="playlist-list" id="top-songs-list">
           {topSongs2026.map((track, idx) => {
-            const searchText = `${track.title} ${track.artist} ${track.album} ${track.category}`.toLowerCase();
+            const searchText = `${track.title} ${track.artist} ${track.album} ${track.category} ${track.releaseYear}`.toLowerCase();
             return (
               <li
                 class="playlist-row"
@@ -171,9 +261,26 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
                 data-cat={track.category}
                 data-search={searchText}
                 data-rank-idx={idx}
+                data-bpm={track.bpm}
+                data-energy={track.energy}
+                data-valence={track.valence}
+                data-year={track.releaseYear}
+                data-track-id={track.trackId}
                 hidden={idx >= 20}
               >
                 <span class="mono playlist-num">{track.rank}</span>
+                <button
+                  type="button"
+                  class="play-icon-btn play-trigger"
+                  data-play-id={track.trackId}
+                  data-play-title={track.title}
+                  data-play-artist={track.artist}
+                  data-play-url={track.url}
+                  aria-label={`Preview ${track.title} in mini-player`}
+                  title={`Play preview: ${track.title}`}
+                >
+                  ▶
+                </button>
                 <div class="playlist-info">
                   <a
                     href={track.url}
@@ -185,6 +292,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
                   </a>
                   <span class="playlist-artist">{track.artist} · {track.album}</span>
                 </div>
+                <span class="mono playlist-meta-chip">{track.bpm} BPM · {track.releaseYear}</span>
                 <span class="badge playlist-tag">{track.category}</span>
                 <span class="mono playlist-dur">{track.duration}</span>
                 <a
@@ -192,7 +300,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
                   class="btn btn-sm playlist-btn"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Play ${track.title} on Spotify`}
+                  aria-label={`Open ${track.title} on Spotify`}
                 >
                   Spotify ↗
                 </a>
@@ -219,12 +327,45 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
       set:html={JSON.stringify(musicGrid)}
     />
   </section>
+
+  <!-- On-Demand Inline Spotify Mini-Player -->
+  <div class="mini-player" id="mini-player" hidden role="region" aria-label="Spotify track preview player">
+    <div class="mini-player-inner">
+      <div class="mini-player-head">
+        <div class="mini-player-meta">
+          <span class="mono mini-player-eyebrow">Preview Player</span>
+          <span class="mini-player-title" id="mp-title">Select a track</span>
+        </div>
+        <div class="mini-player-actions">
+          <a
+            id="mp-open-link"
+            href="https://open.spotify.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm"
+          >
+            Open in Spotify ↗
+          </a>
+          <button
+            type="button"
+            class="icon-btn mini-close-btn"
+            id="mp-close-btn"
+            aria-label="Close preview player"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+      <div class="mini-player-frame" id="mp-frame"></div>
+    </div>
+  </div>
 </BaseLayout>
 
 <script>
   interface MusicTrack {
     title: string;
     url: string;
+    trackId: string;
   }
 
   interface MusicEntryClient {
@@ -263,6 +404,63 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
   let currentId = entries[0]?.id ?? '';
   let activeMood = 'All';
 
+  // Mini-player wiring (zero iframes loaded until clicked)
+  const miniPlayer = document.getElementById('mini-player');
+  const mpTitle = document.getElementById('mp-title');
+  const mpOpenLink = document.getElementById('mp-open-link') as HTMLAnchorElement | null;
+  const mpFrame = document.getElementById('mp-frame');
+  const mpCloseBtn = document.getElementById('mp-close-btn');
+  let activeTrackId = '';
+
+  function openMiniPlayer(trackId: string, title: string, artist: string, url: string) {
+    if (!miniPlayer || !mpFrame) return;
+    activeTrackId = trackId;
+    if (mpTitle) mpTitle.textContent = `${title} · ${artist}`;
+    if (mpOpenLink) mpOpenLink.href = url;
+    miniPlayer.hidden = false;
+    document.body.classList.add('has-mini-player');
+
+    mpFrame.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://open.spotify.com/embed/track/${encodeURIComponent(trackId)}?utm_source=generator`;
+    iframe.width = '100%';
+    iframe.height = '80';
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    iframe.loading = 'eager';
+    iframe.title = `Spotify preview for ${title}`;
+    iframe.style.border = '0';
+    iframe.style.borderRadius = '8px';
+    iframe.style.display = 'block';
+    mpFrame.appendChild(iframe);
+
+    document.querySelectorAll<HTMLElement>('[data-top-row]').forEach((row) => {
+      row.classList.toggle('is-playing', row.dataset.trackId === trackId);
+    });
+  }
+
+  function closeMiniPlayer() {
+    if (!miniPlayer || !mpFrame) return;
+    miniPlayer.hidden = true;
+    mpFrame.innerHTML = '';
+    activeTrackId = '';
+    document.body.classList.remove('has-mini-player');
+    document.querySelectorAll<HTMLElement>('[data-top-row]').forEach((row) => {
+      row.classList.remove('is-playing');
+    });
+  }
+
+  mpCloseBtn?.addEventListener('click', closeMiniPlayer);
+
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as HTMLElement)?.closest<HTMLButtonElement>('.play-trigger');
+    if (!trigger) return;
+    const trackId = trigger.dataset.playId ?? '';
+    const title = trigger.dataset.playTitle ?? 'Track';
+    const artist = trigger.dataset.playArtist ?? '';
+    const url = trigger.dataset.playUrl ?? `https://open.spotify.com/track/${trackId}`;
+    if (trackId) openMiniPlayer(trackId, title, artist, url);
+  });
+
   function selectEntry(id: string) {
     const entry = byId.get(id);
     if (!entry) return;
@@ -296,13 +494,15 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
       }
       if (entry.featuredTracks && entry.featuredTracks.length > 0) {
         for (const track of entry.featuredTracks) {
-          const a = document.createElement('a');
-          a.href = track.url;
-          a.className = 'btn btn-sm track-pill';
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.textContent = `♪ ${track.title} ↗`;
-          inspTracks.appendChild(a);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm track-pill play-trigger';
+          btn.dataset.playId = track.trackId;
+          btn.dataset.playTitle = track.title;
+          btn.dataset.playArtist = entry.title;
+          btn.dataset.playUrl = track.url;
+          btn.textContent = `▶ ${track.title}`;
+          inspTracks.appendChild(btn);
         }
       }
     }
@@ -355,8 +555,11 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
   });
 
   // Top Songs 2026 explorer
+  const topList = document.getElementById('top-songs-list');
   const topCatButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-top-cat]'));
+  const topJumpButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-top-cat-jump]'));
   const topSearchInput = document.getElementById('top-song-search') as HTMLInputElement | null;
+  const topSortSelect = document.getElementById('top-song-sort') as HTMLSelectElement | null;
   const topRows = Array.from(document.querySelectorAll<HTMLElement>('[data-top-row]'));
   const topCountEl = document.getElementById('top-song-count');
   const topEmptyEl = document.getElementById('top-songs-empty');
@@ -364,31 +567,51 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
   const topToggleBtn = document.getElementById('toggle-all-tracks-btn');
 
   let activeTopCat = 'All';
+  let activeSort = 'rank';
   let showAllTracks = false;
   const DEFAULT_VISIBLE = 20;
   const totalTracks = topRows.length;
 
+  function sortTopRows() {
+    if (!topList) return;
+    const sorted = [...topRows].sort((a, b) => {
+      if (activeSort === 'bpm') return Number(b.dataset.bpm) - Number(a.dataset.bpm);
+      if (activeSort === 'energy') return Number(b.dataset.energy) - Number(a.dataset.energy);
+      if (activeSort === 'valence') return Number(b.dataset.valence) - Number(a.dataset.valence);
+      if (activeSort === 'year') {
+        const diff = Number(b.dataset.year) - Number(a.dataset.year);
+        return diff !== 0 ? diff : Number(a.dataset.rankIdx) - Number(b.dataset.rankIdx);
+      }
+      return Number(a.dataset.rankIdx) - Number(b.dataset.rankIdx);
+    });
+    for (const row of sorted) topList.appendChild(row);
+    return sorted;
+  }
+
   function updateTopSongs() {
+    const ordered = sortTopRows() ?? topRows;
     const query = (topSearchInput?.value ?? '').trim().toLowerCase();
     const isFiltering = activeTopCat !== 'All' || query.length > 0;
     let matched = 0;
     let visible = 0;
 
-    for (const row of topRows) {
+    for (const row of ordered) {
       const cat = row.dataset.cat ?? '';
       const haystack = row.dataset.search ?? '';
-      const rankIdx = Number(row.dataset.rankIdx ?? '0');
       const matchCat = activeTopCat === 'All' || cat === activeTopCat;
       const matchQuery = !query || haystack.includes(query);
       const isMatch = matchCat && matchQuery;
 
       if (isMatch) {
         matched += 1;
-        const shouldShow = isFiltering || showAllTracks || rankIdx < DEFAULT_VISIBLE;
+        const shouldShow = isFiltering || showAllTracks || visible < DEFAULT_VISIBLE;
         row.hidden = !shouldShow;
         if (shouldShow) visible += 1;
       } else {
         row.hidden = true;
+      }
+      if (activeTrackId) {
+        row.classList.toggle('is-playing', row.dataset.trackId === activeTrackId);
       }
     }
 
@@ -410,19 +633,34 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     }
   }
 
+  function setTopCategory(cat: string) {
+    activeTopCat = cat;
+    for (const b of topCatButtons) {
+      const isActive = b.dataset.topCat === cat;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
+    }
+    updateTopSongs();
+  }
+
   for (const btn of topCatButtons) {
     btn.addEventListener('click', () => {
-      activeTopCat = btn.dataset.topCat ?? 'All';
-      for (const b of topCatButtons) {
-        const isActive = b === btn;
-        b.classList.toggle('active', isActive);
-        b.setAttribute('aria-pressed', String(isActive));
-      }
-      updateTopSongs();
+      setTopCategory(btn.dataset.topCat ?? 'All');
+    });
+  }
+
+  for (const btn of topJumpButtons) {
+    btn.addEventListener('click', () => {
+      const targetCat = btn.dataset.topCatJump ?? 'All';
+      setTopCategory(activeTopCat === targetCat ? 'All' : targetCat);
     });
   }
 
   topSearchInput?.addEventListener('input', updateTopSongs);
+  topSortSelect?.addEventListener('change', () => {
+    activeSort = topSortSelect.value;
+    updateTopSongs();
+  });
 
   topToggleBtn?.addEventListener('click', () => {
     showAllTracks = !showAllTracks;
@@ -431,6 +669,10 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 </script>
 
 <style>
+  :global(body.has-mini-player) {
+    padding-bottom: 148px;
+  }
+
   .music-intro {
     margin-bottom: 1.75rem;
   }
@@ -503,6 +745,13 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     inset: 0;
   }
 
+  .sleeve-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   .sleeve-index {
     position: absolute;
     top: 10px;
@@ -510,7 +759,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     font-size: 0.68rem;
     font-weight: 500;
     color: #faf9f6;
-    background: rgba(18, 18, 16, 0.45);
+    background: rgba(14, 21, 34, 0.56);
     backdrop-filter: blur(4px);
     padding: 0.2rem 0.42rem;
     border-radius: 4px;
@@ -521,8 +770,8 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    padding: 1.9rem 0.72rem 0.68rem;
-    background: linear-gradient(to top, rgba(16, 16, 14, 0.86) 0%, rgba(16, 16, 14, 0.45) 55%, transparent 100%);
+    padding: 2.1rem 0.72rem 0.68rem;
+    background: linear-gradient(to top, rgba(12, 18, 28, 0.9) 0%, rgba(12, 18, 28, 0.54) 55%, transparent 100%);
     display: flex;
     flex-direction: column;
     gap: 0.14rem;
@@ -539,7 +788,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
   .sleeve-mood {
     font-family: var(--font-mono);
     font-size: 0.62rem;
-    color: rgba(250, 249, 246, 0.78);
+    color: rgba(250, 249, 246, 0.84);
     letter-spacing: 0.02em;
   }
 
@@ -570,11 +819,19 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     overflow: hidden;
     box-shadow: var(--shadow-md);
     border: 1px solid var(--border);
+    background: var(--bg-elevated);
   }
 
   .insp-cover-layer {
     width: 100%;
     height: 100%;
+  }
+
+  .insp-cover-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .vinyl-disc {
@@ -675,22 +932,123 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     text-overflow: ellipsis;
   }
 
+  /* 2026 Listening Profile */
+  .profile-card {
+    padding: 1.25rem 1.35rem;
+    margin-bottom: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .profile-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .metric-value {
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .metric-label {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .genre-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .genre-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 2px;
+    background: var(--bg-elevated);
+  }
+
+  .genre-seg {
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    transition: opacity var(--transition), transform var(--transition);
+  }
+
+  .genre-seg:hover {
+    opacity: 0.82;
+  }
+
+  .genre-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.1rem;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    background: transparent;
+    border: none;
+    padding: 0.1rem 0;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    transition: color var(--transition);
+  }
+
+  .legend-item:hover {
+    color: var(--accent);
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-count {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
   /* Top Songs 2026 */
   .top-controls {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.9rem 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
     margin-bottom: 0.75rem;
   }
 
-  .search-wrap {
-    flex: 1 1 230px;
-    max-width: 300px;
+  .top-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
   }
 
-  .search-wrap input {
+  .search-wrap {
+    flex: 1 1 240px;
+    max-width: 340px;
+  }
+
+  .search-wrap input,
+  .sort-wrap select {
     width: 100%;
     font-family: var(--font-sans);
     font-size: 0.86rem;
@@ -702,7 +1060,13 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     transition: border-color var(--transition), box-shadow var(--transition);
   }
 
-  .search-wrap input:focus {
+  .sort-wrap select {
+    cursor: pointer;
+    padding-right: 1.4rem;
+  }
+
+  .search-wrap input:focus,
+  .sort-wrap select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
@@ -714,7 +1078,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
   }
 
   .count-row {
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.85rem;
   }
 
   .playlist-card {
@@ -729,10 +1093,10 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 
   .playlist-row {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto 46px auto;
-    gap: 0.75rem 1rem;
+    grid-template-columns: 28px 30px minmax(0, 1fr) auto auto 44px auto;
+    gap: 0.6rem 0.85rem;
     align-items: center;
-    padding: 0.82rem 1.2rem;
+    padding: 0.78rem 1.1rem;
     border-bottom: 1px solid var(--border);
     transition: background-color var(--transition);
   }
@@ -745,9 +1109,37 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     background: var(--surface-hover);
   }
 
+  .playlist-row.is-playing {
+    background: var(--accent-soft);
+  }
+
   .playlist-num {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: var(--muted);
+  }
+
+  .play-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 0.68rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2px;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+  }
+
+  .play-icon-btn:hover,
+  .playlist-row.is-playing .play-icon-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
   }
 
   .playlist-info {
@@ -759,7 +1151,7 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 
   .playlist-title {
     font-family: var(--font-serif);
-    font-size: 1.01rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--ink);
     line-height: 1.25;
@@ -770,15 +1162,21 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
   }
 
   .playlist-artist {
-    font-size: 0.79rem;
+    font-size: 0.78rem;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .playlist-meta-chip {
+    font-size: 0.71rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
   .playlist-dur {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: var(--muted);
     text-align: right;
   }
@@ -789,6 +1187,74 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     justify-content: center;
   }
 
+  /* On-Demand Inline Spotify Mini-Player */
+  .mini-player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0.75rem 1rem 0.9rem;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -8px 28px -12px rgba(0, 44, 74, 0.18);
+  }
+
+  .mini-player-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mini-player-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .mini-player-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .mini-player-eyebrow {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .mini-player-title {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-player-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .mini-close-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
   @media (max-width: 960px) {
     .wall-layout {
       grid-template-columns: 1fr;
@@ -797,21 +1263,40 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     .inspector-card {
       position: static;
     }
-  }
 
-  @media (max-width: 600px) {
-    .search-wrap {
-      max-width: 100%;
+    .profile-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .playlist-meta-chip {
+      display: none;
     }
 
     .playlist-row {
-      grid-template-columns: 26px minmax(0, 1fr) auto;
-      gap: 0.4rem 0.65rem;
-      padding: 0.82rem 1rem;
+      grid-template-columns: 28px 30px minmax(0, 1fr) auto 44px auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .profile-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-wrap,
+    .sort-wrap {
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+
+    .playlist-row {
+      grid-template-columns: 24px 28px minmax(0, 1fr) auto;
+      gap: 0.4rem 0.6rem;
+      padding: 0.78rem 0.9rem;
     }
 
     .playlist-tag,
-    .playlist-dur {
+    .playlist-dur,
+    .playlist-meta-chip {
       display: none;
     }
 
@@ -826,6 +1311,10 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 
     .sleeve-title {
       font-size: 0.88rem;
+    }
+
+    .mini-player-eyebrow {
+      display: none;
     }
   }
 

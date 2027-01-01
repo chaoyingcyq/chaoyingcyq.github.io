@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { readings, readingCategories } from '../data/readings';
+import { withBase } from '../utils/paths';
 
 const sortedReadings = [...readings].sort((a, b) => a.title.localeCompare(b.title));
 const currentlyReading = sortedReadings.filter((item) => item.status === 'Currently Reading');
@@ -31,7 +32,9 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
             <article class="card spotlight-card">
               <div class="spotlight-meta">
                 <span class="badge badge-accent">{item.category}</span>
-                {item.year && <span class="mono year-text">{item.year}</span>}
+                {(item.yearLabel ?? item.year) && (
+                  <span class="mono year-text">{item.yearLabel ?? item.year}</span>
+                )}
               </div>
               <h3>
                 {item.url ? (
@@ -76,17 +79,20 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
 
     <div class="count-row">
       <span class="filter-count" id="reading-count" aria-live="polite">
-        Showing {readings.length} of {readings.length} readings
+        Showing {sortedReadings.length} of {sortedReadings.length} readings
       </span>
     </div>
 
     <!-- Readings List -->
     <div class="readings-list" id="readings-list">
       {sortedReadings.map((item) => {
+        const displayYear = item.yearLabel ?? (item.year ? String(item.year) : '');
         const searchText = [
           item.title,
           item.author,
           item.category,
+          item.format ?? '',
+          displayYear,
           item.note ?? '',
           ...(item.tags ?? []),
         ]
@@ -98,14 +104,30 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
             data-category={item.category}
             data-search={searchText}
           >
+            <div class="reading-cover">
+              {item.cover ? (
+                <img
+                  src={withBase(item.cover)}
+                  alt={`Cover of ${item.title}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="cover-fallback" aria-hidden="true">
+                  <span>{item.title.slice(0, 1)}</span>
+                </div>
+              )}
+            </div>
+
             <div class="reading-main">
               <div class="reading-meta">
                 <span class="badge">{item.category}</span>
+                {item.format && <span class="badge badge-accent">{item.format}</span>}
                 {item.status === 'Essential' && <span class="badge badge-accent">Essential</span>}
                 {item.status === 'Currently Reading' && (
                   <span class="badge badge-amber">Currently Reading</span>
                 )}
-                {item.year && <span class="mono year-text">{item.year}</span>}
+                {displayYear && <span class="mono year-text">{displayYear}</span>}
               </div>
 
               <h3 class="reading-title">
@@ -276,18 +298,49 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
 
   .reading-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 74px minmax(0, 1fr) auto;
     gap: 1.25rem;
     align-items: start;
-    padding: 1.35rem 1.45rem;
+    padding: 1.15rem 1.35rem;
+  }
+
+  .reading-cover {
+    width: 74px;
+    height: 111px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+
+  .reading-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cover-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    font-weight: 500;
   }
 
   .reading-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.5rem;
+    gap: 0.42rem;
+    margin-bottom: 0.45rem;
   }
 
   .year-text {
@@ -296,7 +349,7 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
   }
 
   .reading-title {
-    font-size: 1.22rem;
+    font-size: 1.2rem;
     line-height: 1.28;
     margin-bottom: 0.2rem;
   }
@@ -313,18 +366,18 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
     font-size: 0.88rem;
     font-weight: 500;
     color: var(--accent);
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
   }
 
   .note-text {
-    font-size: 0.93rem;
+    font-size: 0.92rem;
     color: var(--ink-secondary);
-    line-height: 1.62;
+    line-height: 1.58;
     margin: 0;
   }
 
   .reading-tags {
-    margin-top: 0.75rem;
+    margin-top: 0.65rem;
   }
 
   @media (max-width: 760px) {
@@ -337,8 +390,18 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
     }
 
     .reading-row {
-      grid-template-columns: 1fr;
-      gap: 0.9rem;
+      grid-template-columns: 60px minmax(0, 1fr);
+      gap: 0.95rem;
+      padding: 1rem 1.05rem;
+    }
+
+    .reading-cover {
+      width: 60px;
+      height: 90px;
+    }
+
+    .reading-action {
+      grid-column: 1 / -1;
     }
   }
 </style>
