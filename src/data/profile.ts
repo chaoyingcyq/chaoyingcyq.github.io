@@ -66,7 +66,7 @@ export const profile = {
   site: {
     title: 'Quah Chao Ying',
     description:
-      'Quah Chao Ying, Chemistry Undergraduate at Nanyang Technological University (NTU). Physical chemistry, ultrafast spectroscopy (2DES, P-2DES), projects, CV, readings, and music.',
+      'Quah Chao Ying, Chemistry Undergraduate at Nanyang Technological University (NTU). Physical chemistry, ultrafast spectroscopy (2DES, P-2DES), projects, CV, shelf, and music.',
     footerNote: 'Built with Astro · Hosted on GitHub Pages',
   },
 };

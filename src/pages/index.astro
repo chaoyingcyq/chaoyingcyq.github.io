@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../data/profile';
-import { readings } from '../data/readings';
+import { shelfItems } from '../data/shelf';
 import { musicGrid } from '../data/music';
 import { withBase } from '../utils/paths';
 
@@ -12,13 +12,20 @@ const featuredProjects = allProjects
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 2);
 
-const currentlyReading = readings.filter((r) => r.status === 'Currently Reading').slice(0, 2);
-const featuredReadings =
+const currentlyReading = shelfItems.filter((r) => r.status === 'Currently Reading').slice(0, 2);
+const essentialItems = shelfItems.filter((r) => r.status === 'Essential').slice(0, 2);
+const flagshipTitles = ['Cosmos', "Frieren: Beyond Journey's End"];
+const flagshipItems = flagshipTitles
+  .map((t) => shelfItems.find((item) => item.title === t))
+  .filter((item): item is (typeof shelfItems)[number] => Boolean(item));
+const featuredShelf =
   currentlyReading.length > 0
     ? currentlyReading
-    : readings.filter((r) => r.status === 'Essential').slice(0, 2).length > 0
-      ? readings.filter((r) => r.status === 'Essential').slice(0, 2)
-      : readings.slice(0, 2);
+    : essentialItems.length > 0
+      ? essentialItems
+      : flagshipItems.length > 0
+        ? flagshipItems
+        : shelfItems.slice(0, 2);
 const currentRotation = musicGrid.slice(0, 2);
 ---
 
@@ -197,27 +204,27 @@ const currentRotation = musicGrid.slice(0, 2);
       </div>
     </div>
 
-    <!-- Shelf Teasers: Readings & Music -->
+    <!-- Shelf Teasers: Shelf & Music -->
     <div class="section-block">
       <div class="section-header">
-        <h2>Readings &amp; Music</h2>
+        <h2>Shelf &amp; Music</h2>
       </div>
       <div class="teaser-grid">
-        <a href={withBase('/readings')} class="card card-interactive teaser-card">
+        <a href={withBase('/shelf')} class="card card-interactive teaser-card">
           <div class="teaser-top">
-            <span class="section-eyebrow">Recommended Readings</span>
-            <span class="badge badge-amber">{readings.length} entries</span>
+            <span class="section-eyebrow">Shelf</span>
+            <span class="badge badge-amber">{shelfItems.length} entries</span>
           </div>
-          <h3>Books and series on my shelf</h3>
+          <h3>Books, anime, and films on my shelf</h3>
           <ul class="teaser-list">
-            {featuredReadings.map((r) => (
+            {featuredShelf.map((r) => (
               <li>
                 <strong>{r.title}</strong>
                 <span> · {r.author}</span>
               </li>
             ))}
           </ul>
-          <span class="teaser-cta">Explore reading list →</span>
+          <span class="teaser-cta">Explore shelf →</span>
         </a>
 
         <a href={withBase('/music')} class="card card-interactive teaser-card">
