@@ -27,9 +27,10 @@ export const profile = {
   // Set `avatar` to '/avatar.jpg' after placing your photo in `public/avatar.jpg`.
   avatar: '',
   shortBio:
-    'Year 3 Chemistry undergraduate at NTU (minor in Physics), working on computational simulations of ultrafast 2D spectroscopy through URECA and the SPMS Odyssey programme.',
+    'Year 3 Chemistry undergraduate at NTU (minor in Physics), working on MATLAB simulations of ultrafast 2D spectroscopy.',
   bio: [
-    'I am a Year 3 undergraduate in the Division of Chemistry & Biological Chemistry (CCEB) at Nanyang Technological University, taking a minor in Physics. Through the URECA and SPMS Odyssey Research Programmes, I have been learning and working on computational modeling of ultrafast optical spectroscopy, particularly Two-Dimensional Electronic Spectroscopy (2DES), polarization-resolved 2DES (P-2DES), and vibrational polariton systems.',
+    'I am a Year 3 undergraduate in the Division of Chemistry & Biological Chemistry (CCEB) at Nanyang Technological University, taking a minor in Physics. Before NTU, I completed a Diploma in Applied Chemistry at Singapore Polytechnic and an industrial R&D internship in material synthesis.',
+    'Through the URECA and SPMS Odyssey Research Programmes, I have been learning and building MATLAB simulations for ultrafast optical spectroscopy, focusing on Two-Dimensional Electronic Spectroscopy (2DES), polarization-resolved 2DES (P-2DES), and vibrational polariton systems.',
   ],
   interests: [
     'Science',

@@ -53,7 +53,7 @@ export const cvData = {
   pdfPath: '',
   lastUpdated: 'December 2026',
   summary:
-    'Year 3 Chemistry undergraduate at Nanyang Technological University (NTU) with a minor in Physics, currently working on undergraduate research in computational ultrafast spectroscopy (2DES and P-2DES).',
+    'Year 3 Chemistry undergraduate at Nanyang Technological University (NTU) with a minor in Physics. Combines wet-lab and industrial R&D training (Applied Chemistry diploma, Evonik SEA internship) with undergraduate research in computational ultrafast spectroscopy (2DES and P-2DES).',
   education: [
     {
       period: '2024 – 2028 (Expected)',

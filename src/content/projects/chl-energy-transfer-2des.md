@@ -7,7 +7,7 @@ status: 'Research'
 tags: ['Physical Chemistry', '2DES', 'Kinetics', 'MATLAB']
 featured: true
 order: 2
-accent: '#5C92C9'
+accent: '#35A6E0'
 ---
 
 ## Motivation
@@ -27,6 +27,16 @@ This **URECA** project (`CCEB25093`) at Nanyang Technological University uses MA
 
 - Generated simulated **2D correlation maps of Chlorophyll a and b** across population waiting times from **`T = 0.0 ps` to `0.5 ps`**.
 - Reproduced qualitative energy transfer between Chlorophyll a and b in a simplified two-site model.
+
+<figure>
+  <img src="/figures/chl-ab-kinetics.svg" alt="Two-state Chlorophyll a and b 2DES maps at waiting times T = 0.0, 0.2, and 0.5 ps alongside analytical population transfer kinetics curves." />
+  <figcaption>Top: illustrative two-state 2DES correlation maps generated from the analytical propagator <code>P(T) = X exp(ΛT) X⁻¹</code> at <code>T = 0.0, 0.2, and 0.5 ps</code> (homogeneous Lorentzian linewidth <code>γ = 80 cm⁻¹</code>, downhill rate <code>k(b→a) = 2.00 ps⁻¹</code>, detailed-balance uphill rate <code>k(a→b) = 0.23 ps⁻¹</code> at 300 K). As <code>T</code> increases, the <code>Chl b</code> diagonal peak decays while the downhill <code>b → a</code> cross peak grows. Bottom: analytical population curves for initial <code>Chl b</code> excitation.</figcaption>
+</figure>
+
+## Key Model Parameters
+
+- **`k_BA` and `k_AB` (`2.00`, `0.23 ps⁻¹`):** Downhill (`Chl b → Chl a`) and uphill (`Chl a → Chl b`) transfer rates in the kinetic rate matrix `R`, linked by detailed balance at `300 K`.
+- **Coherence time `τ` and waiting time `T`:** `τ` sets the excitation axis (`ω_τ`) after Fourier transformation, while `T` steps the population evolution that drives diagonal decay and cross-peak growth.
 
 ## Limitations & Future Work
 

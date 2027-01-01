@@ -33,7 +33,7 @@ We compared two models on the same curated dataset and scaffold split:
 - **Source & Curation:** Filtered `7,831` raw MoleculeNet Tox21 rows down to **`6,161` curated molecules** (`357` actives, **`5.79%`** positive rate) using RDKit salt stripping, parent standardization, tautomer canonicalization, removal of **`288` PAINS** matches, and InChIKey deduplication (including removing conflicting labels).
 - **Scaffold Split (`SEED = 42`):** Murcko scaffold split yielding **`4,456` fit / `473` val / `1,232` test** molecules. The `1,508` acyclic molecules (empty Murcko scaffold) were grouped by molecular formula so they distributed across splits instead of collapsing into a single partition.
 - **Model Configurations:**
-  - **LightGBM (`LGBMClassifier`):** 8-point validation grid search with balanced class weights; best setting `learning_rate = 0.07`, `n_estimators = 400`, `num_leaves = 31`.
+  - **LightGBM (`LGBMClassifier`):** 8-point validation grid search with balanced class weights (best setting `learning_rate = 0.07`, `n_estimators = 400`, `num_leaves = 31`).
   - **GCN (`ToxicityGNN`, `12,545` parameters):** 3 `GCNConv` layers (`32 → 64 → 64 → 64`) over undirected molecular graphs with 32-dimensional atom node features (element symbol, degree, formal charge, hybridization, aromaticity, and total hydrogens), global mean pooling, `BCEWithLogitsLoss(pos_weight = 16.54)`, Adam (`lr = 1e-3`, `weight_decay = 1e-4`), and early stopping on validation PR-AUC (best checkpoint at epoch `45`).
 
 ## Predictive Performance

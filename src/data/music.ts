@@ -132,7 +132,7 @@ export const musicGrid: MusicEntry[] = [
     mood: 'Classical',
     palette: ['#2F2B26', '#C8A96B'],
     pattern: 'rings',
-    note: 'Steady, structured Baroque concertos and suites that are easy to have on in the background.',
+    note: 'Structured Baroque concertos and suites that work well as background listening.',
     featuredTracks: [
       {
         title: 'Brandenburg Concerto No. 3, BWV 1048',
@@ -172,7 +172,7 @@ export const musicGrid: MusicEntry[] = [
     mood: 'J-Rock & J-Pop',
     palette: ['#22384F', '#7FA6C9'],
     pattern: 'horizon',
-    note: 'Bright guitar arrangements, great storytelling, and melodies that are easy to replay.',
+    note: 'Guitar-driven J-rock and J-pop with strong melodies and storytelling.',
     featuredTracks: [
       {
         title: 'ただ君に晴れ',
@@ -192,7 +192,7 @@ export const musicGrid: MusicEntry[] = [
     mood: 'J-Rock & J-Pop',
     palette: ['#1E4E5F', '#B6D5DC'],
     pattern: 'bars',
-    note: 'Upbeat J-rock with strong guitar hooks and big choruses.',
+    note: 'Upbeat J-rock with guitar hooks and big choruses.',
     featuredTracks: [
       {
         title: 'The Beginning',
@@ -212,7 +212,7 @@ export const musicGrid: MusicEntry[] = [
     mood: 'J-Rock & J-Pop',
     palette: ['#2E294E', '#C5B3E6'],
     pattern: 'prism',
-    note: 'Standout vocals and high-energy arrangements mixing rock, pop, and Vocaloid influences.',
+    note: 'High-energy tracks blending rock, pop, and Vocaloid influences.',
     featuredTracks: [
       {
         title: 'Usseewa',
@@ -252,7 +252,7 @@ export const musicGrid: MusicEntry[] = [
     mood: 'Rock',
     palette: ['#8C4A32', '#E8D5B5'],
     pattern: 'diagonal',
-    note: 'Long-time favorite and regular go-to for high-energy tracks and gym sessions.',
+    note: 'Long-time favorite for high-energy tracks and workouts.',
     featuredTracks: [
       {
         title: 'Faint',
@@ -290,9 +290,9 @@ export const musicGrid: MusicEntry[] = [
     title: '10-Track Playlist',
     artist: '10 songs · 39 min',
     mood: 'Playlists',
-    palette: ['#366CA3', '#DCE9F7'],
+    palette: ['#146292', '#D7EEF6'],
     pattern: 'grid',
-    note: 'Ten tracks put together from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock.',
+    note: 'Ten tracks pulled from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock.',
     anchor: {
       label: 'Jump to all 10 tracks ↓',
       href: '#playlist',
