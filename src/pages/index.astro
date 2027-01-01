@@ -208,7 +208,7 @@ const currentRotation = musicGrid.slice(0, 2);
             <span class="section-eyebrow">Recommended Readings</span>
             <span class="badge badge-amber">{readings.length} entries</span>
           </div>
-          <h3>Books and references on my shelf</h3>
+          <h3>Books and series on my shelf</h3>
           <ul class="teaser-list">
             {featuredReadings.map((r) => (
               <li>
@@ -223,9 +223,9 @@ const currentRotation = musicGrid.slice(0, 2);
         <a href={withBase('/music')} class="card card-interactive teaser-card">
           <div class="teaser-top">
             <span class="section-eyebrow">Music</span>
-            <span class="badge">3×3 wall</span>
+            <span class="badge">{musicGrid.length} picks · Top 100</span>
           </div>
-          <h3>A 3×3 wall of what I listen to</h3>
+          <h3>Listening wall &amp; Top Songs 2026</h3>
           <ul class="teaser-list">
             {currentRotation.map((m) => (
               <li>

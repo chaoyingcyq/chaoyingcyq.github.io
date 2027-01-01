@@ -1,30 +1,36 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MusicCover from '../components/MusicCover.astro';
-import { musicGrid, musicMoods, tenTrackPlaylist } from '../data/music';
+import { musicGrid, musicMoods } from '../data/music';
+import {
+  topSongs2026,
+  topSongCategories,
+  topSongsTotalDuration,
+} from '../data/topSongs2026';
 
 const initialEntry = musicGrid[0];
+const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 ---
 
 <BaseLayout
   title="Music"
-  description="A 3×3 music wall of classical repertoire, J-Rock & J-Pop, soundtracks, rock, and personal playlists."
+  description="Curated listening wall featuring rock, J-rock, hololive, Hamilton, soundtracks, classical, and my Spotify Top Songs 2026."
 >
   <section class="container page-section">
     <div class="page-intro music-intro">
-      <span class="section-eyebrow">Listening Wall · 3×3</span>
+      <span class="section-eyebrow">Listening Wall</span>
       <h1>Music</h1>
       <p>
-        Nine sleeves capturing what I listen to most. Click any tile to view notes and sample
-        tracks, filter by genre, or shuffle a random pick.
+        Curated sleeves across what I keep coming back to, plus my full Spotify Top Songs 2026
+        below. Click any tile for notes and sample tracks, filter by genre, or shuffle a pick.
       </p>
     </div>
 
     <!-- Genre Spotlight & Shuffle -->
     <div class="filter-bar wall-controls">
-      <div class="filter-pills" role="group" aria-label="Filter music by genre">
+      <div class="filter-pills" role="group" aria-label="Filter music wall by genre">
         <button type="button" class="pill-btn active" data-mood="All" aria-pressed="true">
-          All 9
+          All {musicGrid.length}
         </button>
         {musicMoods.map((mood) => (
           <button type="button" class="pill-btn" data-mood={mood} aria-pressed="false">
@@ -45,9 +51,9 @@ const initialEntry = musicGrid[0];
       </button>
     </div>
 
-    <!-- Main 3x3 Wall + Sleeve Notes Inspector -->
+    <!-- Main Wall + Sleeve Notes Inspector -->
     <div class="wall-layout">
-      <div class="wall-grid" role="list" aria-label="3 by 3 music listening wall">
+      <div class="wall-grid" role="list" aria-label="Curated music listening wall">
         {musicGrid.map((item, idx) => (
           <button
             type="button"
@@ -87,7 +93,9 @@ const initialEntry = musicGrid[0];
 
         <div class="inspector-body">
           <div class="insp-meta">
-            <span class="mono insp-index" id="insp-index">SLEEVE {initialEntry.index} / 09</span>
+            <span class="mono insp-index" id="insp-index">
+              SLEEVE {initialEntry.index} / {totalSleevesLabel}
+            </span>
             <span class="badge badge-accent" id="insp-mood">{initialEntry.mood}</span>
           </div>
 
@@ -116,77 +124,92 @@ const initialEntry = musicGrid[0];
       </aside>
     </div>
 
-    <!-- 10-Track Playlist -->
-    <section id="playlist" class="section-block">
+    <!-- Top Songs 2026 Interactive Explorer -->
+    <section id="top-2026" class="section-block">
       <div class="section-header">
-        <h2>10-Track Playlist</h2>
-        <span class="filter-count mono">10 songs · 39 min</span>
+        <h2>Top Songs 2026</h2>
+        <span class="filter-count mono">{topSongs2026.length} songs · {topSongsTotalDuration}</span>
       </div>
-      <div class="card playlist-card">
-        <ol class="playlist-list">
-          {tenTrackPlaylist.map((track) => (
-            <li class="playlist-row">
-              <span class="mono playlist-num">{track.num}</span>
-              <div class="playlist-info">
-                <a
-                  href={track.url}
-                  class="playlist-title"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {track.title}
-                </a>
-                <span class="playlist-artist">{track.artist}</span>
-              </div>
-              <span class="badge playlist-tag">{track.tag}</span>
-              <span class="mono playlist-dur">{track.duration}</span>
-              <a
-                href={track.url}
-                class="btn btn-sm playlist-btn"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Play ${track.title} on Spotify`}
-              >
-                Spotify ↗
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
 
-    <!-- Compact Index Below -->
-    <section class="section-block liner-index-section">
-      <div class="section-header">
-        <h2>All 9 Picks</h2>
-        <span class="filter-count mono">Index 01–09</span>
+      <div class="top-controls">
+        <div class="filter-pills" role="group" aria-label="Filter Top Songs 2026 by category">
+          <button type="button" class="pill-btn active" data-top-cat="All" aria-pressed="true">
+            All {topSongs2026.length}
+          </button>
+          {topSongCategories.map((cat) => (
+            <button type="button" class="pill-btn" data-top-cat={cat} aria-pressed="false">
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div class="search-wrap">
+          <label for="top-song-search" class="visually-hidden">Search Top Songs 2026</label>
+          <input
+            id="top-song-search"
+            type="search"
+            placeholder="Search track, artist, or album..."
+            autocomplete="off"
+          />
+        </div>
       </div>
-      <div class="liner-index-grid">
-        {musicGrid.map((item) => (
-          <article class="card liner-index-card" data-jump-id={item.id}>
-            <div class="liner-index-top">
-              <span class="mono liner-num">{item.index}</span>
-              <span class="badge">{item.mood}</span>
-            </div>
-            <h3>{item.title}</h3>
-            <p class="liner-index-artist">{item.artist}</p>
-            <p class="liner-index-note">{item.note}</p>
-            {item.featuredTracks && item.featuredTracks.length > 0 && (
-              <div class="liner-index-tracks">
-                {item.featuredTracks.map((track) => (
+
+      <div class="count-row">
+        <span class="filter-count" id="top-song-count" aria-live="polite">
+          Showing 20 of {topSongs2026.length} tracks
+        </span>
+      </div>
+
+      <div class="card playlist-card">
+        <ol class="playlist-list" id="top-songs-list">
+          {topSongs2026.map((track, idx) => {
+            const searchText = `${track.title} ${track.artist} ${track.album} ${track.category}`.toLowerCase();
+            return (
+              <li
+                class="playlist-row"
+                data-top-row
+                data-cat={track.category}
+                data-search={searchText}
+                data-rank-idx={idx}
+                hidden={idx >= 20}
+              >
+                <span class="mono playlist-num">{track.rank}</span>
+                <div class="playlist-info">
                   <a
                     href={track.url}
-                    class="link-underline"
+                    class="playlist-title"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    ♪ {track.title}
+                    {track.title}
                   </a>
-                ))}
-              </div>
-            )}
-          </article>
-        ))}
+                  <span class="playlist-artist">{track.artist} · {track.album}</span>
+                </div>
+                <span class="badge playlist-tag">{track.category}</span>
+                <span class="mono playlist-dur">{track.duration}</span>
+                <a
+                  href={track.url}
+                  class="btn btn-sm playlist-btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Play ${track.title} on Spotify`}
+                >
+                  Spotify ↗
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div class="empty-state" id="top-songs-empty" hidden>
+        No tracks match your current filter and search query.
+      </div>
+
+      <div class="toggle-wrap" id="top-songs-toggle-wrap">
+        <button type="button" class="btn" id="toggle-all-tracks-btn" aria-expanded="false">
+          Show all {topSongs2026.length} tracks
+        </button>
       </div>
     </section>
 
@@ -221,6 +244,7 @@ const initialEntry = musicGrid[0];
 
   const rawData = document.getElementById('music-grid-data')?.textContent ?? '[]';
   const entries: MusicEntryClient[] = JSON.parse(rawData);
+  const totalSleevesLabel = String(entries.length).padStart(2, '0');
   const byId = new Map(entries.map((e) => [e.id, e]));
 
   const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.sleeve-tile'));
@@ -254,7 +278,7 @@ const initialEntry = musicGrid[0];
       layer.hidden = layer.dataset.coverId !== id;
     }
 
-    if (inspIndex) inspIndex.textContent = `SLEEVE ${entry.index} / 09`;
+    if (inspIndex) inspIndex.textContent = `SLEEVE ${entry.index} / ${totalSleevesLabel}`;
     if (inspMood) inspMood.textContent = entry.mood;
     if (inspTitle) inspTitle.textContent = entry.title;
     if (inspArtist) inspArtist.textContent = entry.artist;
@@ -330,15 +354,79 @@ const initialEntry = musicGrid[0];
     selectEntry(pick.id);
   });
 
-  document.querySelectorAll<HTMLElement>('[data-jump-id]').forEach((card) => {
-    card.addEventListener('click', (event) => {
-      if ((event.target as HTMLElement).closest('a')) return;
-      const id = card.dataset.jumpId;
-      if (id) {
-        selectEntry(id);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Top Songs 2026 explorer
+  const topCatButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-top-cat]'));
+  const topSearchInput = document.getElementById('top-song-search') as HTMLInputElement | null;
+  const topRows = Array.from(document.querySelectorAll<HTMLElement>('[data-top-row]'));
+  const topCountEl = document.getElementById('top-song-count');
+  const topEmptyEl = document.getElementById('top-songs-empty');
+  const topToggleWrap = document.getElementById('top-songs-toggle-wrap');
+  const topToggleBtn = document.getElementById('toggle-all-tracks-btn');
+
+  let activeTopCat = 'All';
+  let showAllTracks = false;
+  const DEFAULT_VISIBLE = 20;
+  const totalTracks = topRows.length;
+
+  function updateTopSongs() {
+    const query = (topSearchInput?.value ?? '').trim().toLowerCase();
+    const isFiltering = activeTopCat !== 'All' || query.length > 0;
+    let matched = 0;
+    let visible = 0;
+
+    for (const row of topRows) {
+      const cat = row.dataset.cat ?? '';
+      const haystack = row.dataset.search ?? '';
+      const rankIdx = Number(row.dataset.rankIdx ?? '0');
+      const matchCat = activeTopCat === 'All' || cat === activeTopCat;
+      const matchQuery = !query || haystack.includes(query);
+      const isMatch = matchCat && matchQuery;
+
+      if (isMatch) {
+        matched += 1;
+        const shouldShow = isFiltering || showAllTracks || rankIdx < DEFAULT_VISIBLE;
+        row.hidden = !shouldShow;
+        if (shouldShow) visible += 1;
+      } else {
+        row.hidden = true;
       }
+    }
+
+    if (topCountEl) {
+      if (isFiltering) {
+        topCountEl.textContent = `Showing ${matched} matching track${matched === 1 ? '' : 's'} of ${totalTracks}`;
+      } else {
+        topCountEl.textContent = `Showing ${visible} of ${totalTracks} tracks`;
+      }
+    }
+
+    if (topEmptyEl) topEmptyEl.hidden = matched > 0;
+    if (topToggleWrap) topToggleWrap.hidden = isFiltering || matched <= DEFAULT_VISIBLE;
+    if (topToggleBtn) {
+      topToggleBtn.textContent = showAllTracks
+        ? `Show top ${DEFAULT_VISIBLE}`
+        : `Show all ${totalTracks} tracks`;
+      topToggleBtn.setAttribute('aria-expanded', String(showAllTracks));
+    }
+  }
+
+  for (const btn of topCatButtons) {
+    btn.addEventListener('click', () => {
+      activeTopCat = btn.dataset.topCat ?? 'All';
+      for (const b of topCatButtons) {
+        const isActive = b === btn;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      }
+      updateTopSongs();
     });
+  }
+
+  topSearchInput?.addEventListener('input', updateTopSongs);
+
+  topToggleBtn?.addEventListener('click', () => {
+    showAllTracks = !showAllTracks;
+    updateTopSongs();
   });
 </script>
 
@@ -356,7 +444,7 @@ const initialEntry = musicGrid[0];
     padding-inline: 0.9rem;
   }
 
-  /* 3x3 Wall + Inspector */
+  /* Wall + Inspector */
   .wall-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.9fr);
@@ -587,7 +675,48 @@ const initialEntry = musicGrid[0];
     text-overflow: ellipsis;
   }
 
-  /* 10-Track Playlist */
+  /* Top Songs 2026 */
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .search-wrap {
+    flex: 1 1 230px;
+    max-width: 300px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 0.44rem 0.9rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .search-wrap input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search-wrap input::placeholder {
+    color: var(--muted);
+    opacity: 0.9;
+  }
+
+  .count-row {
+    margin-bottom: 0.9rem;
+  }
+
   .playlist-card {
     overflow: hidden;
   }
@@ -603,7 +732,7 @@ const initialEntry = musicGrid[0];
     grid-template-columns: 32px minmax(0, 1fr) auto 46px auto;
     gap: 0.75rem 1rem;
     align-items: center;
-    padding: 0.85rem 1.25rem;
+    padding: 0.82rem 1.2rem;
     border-bottom: 1px solid var(--border);
     transition: background-color var(--transition);
   }
@@ -630,7 +759,7 @@ const initialEntry = musicGrid[0];
 
   .playlist-title {
     font-family: var(--font-serif);
-    font-size: 1.02rem;
+    font-size: 1.01rem;
     font-weight: 500;
     color: var(--ink);
     line-height: 1.25;
@@ -641,7 +770,7 @@ const initialEntry = musicGrid[0];
   }
 
   .playlist-artist {
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -654,64 +783,10 @@ const initialEntry = musicGrid[0];
     text-align: right;
   }
 
-  /* Compact Index */
-  .liner-index-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .liner-index-card {
-    padding: 1.15rem 1.2rem;
+  .toggle-wrap {
+    margin-top: 1.1rem;
     display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    cursor: pointer;
-  }
-
-  .liner-index-card:hover {
-    border-color: var(--border-strong);
-  }
-
-  .liner-index-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.15rem;
-  }
-
-  .liner-num {
-    font-size: 0.74rem;
-    color: var(--muted);
-  }
-
-  .liner-index-card h3 {
-    font-size: 1.06rem;
-  }
-
-  .liner-index-artist {
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--accent);
-    margin: 0;
-  }
-
-  .liner-index-note {
-    font-size: 0.84rem;
-    color: var(--muted);
-    line-height: 1.5;
-    margin: 0.15rem 0 0;
-    flex: 1;
-  }
-
-  .liner-index-tracks {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    margin-top: 0.45rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.78rem;
+    justify-content: center;
   }
 
   @media (max-width: 960px) {
@@ -722,17 +797,17 @@ const initialEntry = musicGrid[0];
     .inspector-card {
       position: static;
     }
-
-    .liner-index-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (max-width: 600px) {
+    .search-wrap {
+      max-width: 100%;
+    }
+
     .playlist-row {
       grid-template-columns: 26px minmax(0, 1fr) auto;
       gap: 0.4rem 0.65rem;
-      padding: 0.85rem 1rem;
+      padding: 0.82rem 1rem;
     }
 
     .playlist-tag,
@@ -751,10 +826,6 @@ const initialEntry = musicGrid[0];
 
     .sleeve-title {
       font-size: 0.88rem;
-    }
-
-    .liner-index-grid {
-      grid-template-columns: 1fr;
     }
   }
 

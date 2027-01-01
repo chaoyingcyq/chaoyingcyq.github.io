@@ -1,103 +1,18 @@
 import type { CoverPattern } from '../components/MusicCover.astro';
 
-export type MusicMood = 'Classical' | 'J-Rock & J-Pop' | 'Soundtracks' | 'Rock' | 'Playlists';
+export type MusicMood =
+  | 'Rock & Alt-Rock'
+  | 'J-Rock & J-Pop'
+  | 'hololive & VTuber'
+  | 'Soundtracks & Musicals'
+  | 'Vocaloid & Electronic'
+  | 'Classical'
+  | 'Pop & C-Pop';
 
 export interface FeaturedTrack {
   title: string;
   url: string;
 }
-
-export interface PlaylistTrack {
-  num: string;
-  title: string;
-  artist: string;
-  tag: string;
-  duration: string;
-  url: string;
-}
-
-export const tenTrackPlaylist: PlaylistTrack[] = [
-  {
-    num: '01',
-    title: 'Brandenburg Concerto No. 3 in G Major, BWV 1048: III. Allegro',
-    artist: 'Johann Sebastian Bach, London Philharmonic Orchestra',
-    tag: 'Classical',
-    duration: '5:45',
-    url: 'https://open.spotify.com/track/7Htuvd99oJ6sv3cwNVkSte',
-  },
-  {
-    num: '02',
-    title: 'Experience',
-    artist: 'Ludovico Einaudi, Daniel Hope, I Virtuosi Italiani',
-    tag: 'Instrumental',
-    duration: '5:15',
-    url: 'https://open.spotify.com/track/1BncfTJAWxrsxyT9culBrj',
-  },
-  {
-    num: '03',
-    title: 'Palladio: I. Allegretto',
-    artist: 'Karl Jenkins, London Symphony Orchestra',
-    tag: 'Orchestral',
-    duration: '3:47',
-    url: 'https://open.spotify.com/track/4FycxLfl7H5CQnqw9J6LXZ',
-  },
-  {
-    num: '04',
-    title: 'Zanarkand',
-    artist: 'Nobuo Uematsu',
-    tag: 'Soundtrack',
-    duration: '3:05',
-    url: 'https://open.spotify.com/track/5NP9bhvIp2XGY3Xl0ICAub',
-  },
-  {
-    num: '05',
-    title: 'The Last Smile',
-    artist: 'Joe Hisaishi, Royal Philharmonic Orchestra',
-    tag: 'Soundtrack',
-    duration: '2:20',
-    url: 'https://open.spotify.com/track/162Nwflqsrb2vpMsUZwp6Y',
-  },
-  {
-    num: '06',
-    title: 'Zoltraak',
-    artist: 'Evan Call',
-    tag: 'Soundtrack',
-    duration: '2:21',
-    url: 'https://open.spotify.com/track/3IQfe1CaR2vuk3CJwjTDCz',
-  },
-  {
-    num: '07',
-    title: '晴る (Haru)',
-    artist: 'Yorushika',
-    tag: 'J-Rock',
-    duration: '4:33',
-    url: 'https://open.spotify.com/track/6kFIakexzgsZwsfWDmb36o',
-  },
-  {
-    num: '08',
-    title: 'The Beginning',
-    artist: 'ONE OK ROCK',
-    tag: 'J-Rock',
-    duration: '4:53',
-    url: 'https://open.spotify.com/track/2vAuqfENmrnySgcKHAwsZJ',
-  },
-  {
-    num: '09',
-    title: 'If I Get High',
-    artist: 'Nothing But Thieves',
-    tag: 'Alt-Rock',
-    duration: '3:27',
-    url: 'https://open.spotify.com/track/15I2gq8Nill5zwxabTFD6f',
-  },
-  {
-    num: '10',
-    title: 'Leave Out All The Rest',
-    artist: 'Linkin Park',
-    tag: 'Rock',
-    duration: '3:29',
-    url: 'https://open.spotify.com/track/0sp00HSXkQyqTa6QqM0O8V',
-  },
-];
 
 export interface MusicEntry {
   id: string;
@@ -116,17 +31,239 @@ export interface MusicEntry {
 }
 
 export const musicMoods: MusicMood[] = [
-  'Classical',
+  'Rock & Alt-Rock',
   'J-Rock & J-Pop',
-  'Soundtracks',
-  'Rock',
-  'Playlists',
+  'hololive & VTuber',
+  'Soundtracks & Musicals',
+  'Vocaloid & Electronic',
+  'Classical',
+  'Pop & C-Pop',
 ];
 
 export const musicGrid: MusicEntry[] = [
   {
-    id: 'baroque-repertoire',
+    id: 'linkin-park',
     index: '01',
+    title: 'Linkin Park',
+    artist: 'Nu-Metal & Alt-Rock',
+    mood: 'Rock & Alt-Rock',
+    palette: ['#8C4A32', '#E8D5B5'],
+    pattern: 'diagonal',
+    note: 'Long-time favorite mixing older Meteora staples with the newer From Zero tracks.',
+    featuredTracks: [
+      {
+        title: 'Heavy Is the Crown',
+        url: 'https://open.spotify.com/track/2HBBM75Xv3o2Mqdyh1NcM0',
+      },
+      {
+        title: 'Somewhere I Belong',
+        url: 'https://open.spotify.com/track/3fjmSxt0PskST13CSdBUFx',
+      },
+      {
+        title: 'The Emptiness Machine',
+        url: 'https://open.spotify.com/track/1EDPVGbyPKJPeGqATwXZvN',
+      },
+    ],
+  },
+  {
+    id: 'alt-rock-pop-punk',
+    index: '02',
+    title: 'Alt-Rock & Pop-Punk',
+    artist: 'Paramore, Fall Out Boy, Nothing But Thieves & Bring Me The Horizon',
+    mood: 'Rock & Alt-Rock',
+    palette: ['#4A3B47', '#D6B8C8'],
+    pattern: 'waves',
+    note: 'A mix of alt-rock riffs and 2000s pop-punk staples that stayed heavy in 2026.',
+    featuredTracks: [
+      {
+        title: 'Misery Business',
+        url: 'https://open.spotify.com/track/3l9CW99AHtExIRV4hW2N5m',
+      },
+      {
+        title: 'Decode',
+        url: 'https://open.spotify.com/track/4IDfVjI1TlB1UwlC01T4Bm',
+      },
+      {
+        title: 'Welcome to the DCC',
+        url: 'https://open.spotify.com/track/1eivMnftGIAIeTDUfTssVX',
+      },
+    ],
+  },
+  {
+    id: 'hololive-mori-calliope',
+    index: '03',
+    title: 'hololive & Mori Calliope',
+    artist: 'Mori Calliope, Hoshimachi Suisei, Houshou Marine, hololive -Justice-, IRyS & Midnight Grand Orchestra',
+    mood: 'hololive & VTuber',
+    palette: ['#1E3A5F', '#90C2E7'],
+    pattern: 'star',
+    note: 'A big slice of my 2026 rotation, spanning rap-rock, synth pop, and stage originals.',
+    anchor: {
+      label: 'Filter in Top 2026 ↓',
+      href: '#top-2026',
+    },
+    featuredTracks: [
+      {
+        title: 'ABOVE BELOW',
+        url: 'https://open.spotify.com/track/446RW9TkvQNBHxJqD986nb',
+      },
+      {
+        title: 'AWAKE',
+        url: 'https://open.spotify.com/track/1jb8JI9CDoSrvkBZZNR7Sj',
+      },
+      {
+        title: 'Go-Getters',
+        url: 'https://open.spotify.com/track/2yW9IPUsCxoUlxjAguGNa4',
+      },
+    ],
+  },
+  {
+    id: 'kessoku-j-rock',
+    index: '04',
+    title: 'kessoku band & J-Rock',
+    artist: 'kessoku band, ONE OK ROCK, King Gnu, 10-FEET & ASIAN KUNG-FU GENERATION',
+    mood: 'J-Rock & J-Pop',
+    palette: ['#1E4E5F', '#B6D5DC'],
+    pattern: 'bars',
+    note: 'Upbeat J-rock with tight guitar hooks and loud choruses.',
+    featuredTracks: [
+      {
+        title: 'ギターと孤独と蒼い惑星',
+        url: 'https://open.spotify.com/track/1rgncjmlpHMP3DBhpagyVb',
+      },
+      {
+        title: 'Kanzen Kankaku Dreamer',
+        url: 'https://open.spotify.com/track/2jJah9GyleXqZSQxsMYxbQ',
+      },
+      {
+        title: 'AIZO',
+        url: 'https://open.spotify.com/track/65X2koe1LhDgQmRkNdJFv9',
+      },
+    ],
+  },
+  {
+    id: 'ado',
+    index: '05',
+    title: 'Ado',
+    artist: 'J-Pop & Rock',
+    mood: 'J-Rock & J-Pop',
+    palette: ['#2E294E', '#C5B3E6'],
+    pattern: 'prism',
+    note: 'High-energy tracks blending rock, pop, and Vocaloid influences.',
+    featuredTracks: [
+      {
+        title: 'Show',
+        url: 'https://open.spotify.com/track/3K4gshVxh3IBi7XRhKZcp8',
+      },
+      {
+        title: 'Rebellion',
+        url: 'https://open.spotify.com/track/0uRSxWD7tGKceffpOeLUFn',
+      },
+      {
+        title: 'KIRA',
+        url: 'https://open.spotify.com/track/7FTTLL9jM3wcpgeCAJU9L6',
+      },
+    ],
+  },
+  {
+    id: 'yorushika-j-pop',
+    index: '06',
+    title: 'Yorushika & J-Pop',
+    artist: 'Yorushika, tuki., Kenshi Yonezu & natori',
+    mood: 'J-Rock & J-Pop',
+    palette: ['#22384F', '#7FA6C9'],
+    pattern: 'horizon',
+    note: 'Guitar-driven J-rock and J-pop with strong melodies and storytelling.',
+    featuredTracks: [
+      {
+        title: '最低界隈 - Saitei Kaiwai',
+        url: 'https://open.spotify.com/track/6LQMfHAZYxaX2AyRDnHp4K',
+      },
+      {
+        title: '死神',
+        url: 'https://open.spotify.com/track/3tw4Jysd48kMcKsdnGYLee',
+      },
+      {
+        title: 'ただ君に晴れ',
+        url: 'https://open.spotify.com/track/3wJHCry960drNlAUGrJLmz',
+      },
+    ],
+  },
+  {
+    id: 'giga-teddyloid-vocaloid',
+    index: '07',
+    title: 'Giga, TeddyLoid & Vocaloid',
+    artist: 'Giga, TeddyLoid, MAISONdes & 9Lana',
+    mood: 'Vocaloid & Electronic',
+    palette: ['#184E77', '#89C2D9'],
+    pattern: 'diamond',
+    note: 'Club-ready Vocaloid and hyperpop production with fast bass drops.',
+    featuredTracks: [
+      {
+        title: '化けの皮',
+        url: 'https://open.spotify.com/track/41Z2T75yQft0oEgqFb8sKm',
+      },
+      {
+        title: 'Beyond the way',
+        url: 'https://open.spotify.com/track/26I5UfjfxqsUAB2Ryr4utP',
+      },
+      {
+        title: '劣等上等',
+        url: 'https://open.spotify.com/track/367IrkRR4wk5WtSL41rONn',
+      },
+    ],
+  },
+  {
+    id: 'hamilton',
+    index: '08',
+    title: 'Hamilton',
+    artist: 'Lin-Manuel Miranda & Original Broadway Cast',
+    mood: 'Soundtracks & Musicals',
+    palette: ['#3B2E1E', '#DFC07A'],
+    pattern: 'steps',
+    note: 'Sharp lyricism and layered motifs from the Original Broadway Cast Recording.',
+    featuredTracks: [
+      {
+        title: 'Right Hand Man',
+        url: 'https://open.spotify.com/track/3nJYcY9yvKP8Oi2Ml8brXt',
+      },
+      {
+        title: 'Best of Wives and Best of Women',
+        url: 'https://open.spotify.com/track/1dZutYKh4BtPlxbC81wV34',
+      },
+    ],
+  },
+  {
+    id: 'anime-game-osts',
+    index: '09',
+    title: 'Anime & Game OSTs',
+    artist: 'Sawano Hiroyuki, Evan Call, Casey Edwards & RADWIMPS',
+    mood: 'Soundtracks & Musicals',
+    palette: ['#27524A', '#93C5A3'],
+    pattern: 'orbit',
+    note: 'Orchestral and guitar-heavy cues from Fate/strange Fake, Frieren, and Devil May Cry 5.',
+    featuredTracks: [
+      {
+        title: 'INERTIA',
+        url: 'https://open.spotify.com/track/2joT0CjcGqc1fr8Fvk7itj',
+      },
+      {
+        title: 'BITE DOWN',
+        url: 'https://open.spotify.com/track/2AAqVZMYBqh8QOWTJ6TYjP',
+      },
+      {
+        title: 'Zoltraak',
+        url: 'https://open.spotify.com/track/3IQfe1CaR2vuk3CJwjTDCz',
+      },
+      {
+        title: 'Bury the Light',
+        url: 'https://open.spotify.com/track/0FcS0Cpz3tK1DLXIzr6iL2',
+      },
+    ],
+  },
+  {
+    id: 'baroque-repertoire',
+    index: '10',
     title: 'Baroque Repertoire',
     artist: 'J. S. Bach, Vivaldi, Handel & Telemann',
     mood: 'Classical',
@@ -146,7 +283,7 @@ export const musicGrid: MusicEntry[] = [
   },
   {
     id: 'orchestral-classical',
-    index: '02',
+    index: '11',
     title: 'Orchestral & Classical',
     artist: 'Singapore Symphony Orchestra, Paganini & Chopin',
     mood: 'Classical',
@@ -165,150 +302,26 @@ export const musicGrid: MusicEntry[] = [
     ],
   },
   {
-    id: 'yorushika',
-    index: '03',
-    title: 'Yorushika',
-    artist: 'J-Rock & J-Pop',
-    mood: 'J-Rock & J-Pop',
-    palette: ['#22384F', '#7FA6C9'],
-    pattern: 'horizon',
-    note: 'Guitar-driven J-rock and J-pop with strong melodies and storytelling.',
-    featuredTracks: [
-      {
-        title: 'ただ君に晴れ',
-        url: 'https://open.spotify.com/track/3wJHCry960drNlAUGrJLmz',
-      },
-      {
-        title: 'だから僕は音楽を辞めた',
-        url: 'https://open.spotify.com/track/5j7ixaLeGTGSv4DzKs0pCM',
-      },
-    ],
-  },
-  {
-    id: 'j-rock-essentials',
-    index: '04',
-    title: 'ONE OK ROCK & J-Rock',
-    artist: 'ONE OK ROCK, THE ORAL CIGARETTES, RADWIMPS & kessoku band',
-    mood: 'J-Rock & J-Pop',
-    palette: ['#1E4E5F', '#B6D5DC'],
-    pattern: 'bars',
-    note: 'Upbeat J-rock with guitar hooks and big choruses.',
-    featuredTracks: [
-      {
-        title: 'The Beginning',
-        url: 'https://open.spotify.com/track/2vAuqfENmrnySgcKHAwsZJ',
-      },
-      {
-        title: '青春コンプレックス',
-        url: 'https://open.spotify.com/track/60nwK1iMgnFCznF6FiNfts',
-      },
-    ],
-  },
-  {
-    id: 'ado',
-    index: '05',
-    title: 'Ado',
-    artist: 'J-Pop & Rock',
-    mood: 'J-Rock & J-Pop',
-    palette: ['#2E294E', '#C5B3E6'],
-    pattern: 'prism',
-    note: 'High-energy tracks blending rock, pop, and Vocaloid influences.',
-    featuredTracks: [
-      {
-        title: 'Usseewa',
-        url: 'https://open.spotify.com/track/61KYsWS25JXUO4fGb1138X',
-      },
-      {
-        title: 'New Genesis',
-        url: 'https://open.spotify.com/track/6A8NfypDHuwiLWbo4a1yca',
-      },
-    ],
-  },
-  {
-    id: 'anime-film-osts',
-    index: '06',
-    title: 'Anime & Film OSTs',
-    artist: 'Sawano Hiroyuki, Evan Call, Kevin Penkin & Joe Hisaishi',
-    mood: 'Soundtracks',
-    palette: ['#27524A', '#93C5A3'],
-    pattern: 'orbit',
-    note: 'Orchestral and synth soundtracks from Frieren, Made in Abyss, and Studio Ghibli films.',
-    featuredTracks: [
-      {
-        title: 'Zoltraak',
-        url: 'https://open.spotify.com/track/3IQfe1CaR2vuk3CJwjTDCz',
-      },
-      {
-        title: 'INERTIA',
-        url: 'https://open.spotify.com/track/2joT0CjcGqc1fr8Fvk7itj',
-      },
-    ],
-  },
-  {
-    id: 'linkin-park',
-    index: '07',
-    title: 'Linkin Park',
-    artist: 'Nu-Metal & Alt-Rock',
-    mood: 'Rock',
-    palette: ['#8C4A32', '#E8D5B5'],
-    pattern: 'diagonal',
-    note: 'Long-time favorite for high-energy tracks and workouts.',
-    featuredTracks: [
-      {
-        title: 'Faint',
-        url: 'https://open.spotify.com/track/4Yf5bqU3NK4kNOypcrLYwU',
-      },
-      {
-        title: 'The Emptiness Machine',
-        url: 'https://open.spotify.com/track/1EDPVGbyPKJPeGqATwXZvN',
-      },
-    ],
-  },
-  {
-    id: 'alt-rock-pop-punk',
-    index: '08',
-    title: 'Alt-Rock & Pop-Punk',
-    artist: 'Nothing But Thieves, Paramore & Fall Out Boy',
-    mood: 'Rock',
-    palette: ['#4A3B47', '#D6B8C8'],
-    pattern: 'waves',
-    note: 'A mix of alt-rock riffs and 2000s pop-punk favorites.',
-    featuredTracks: [
-      {
-        title: 'Amsterdam',
-        url: 'https://open.spotify.com/track/454I78HEySdcHE8fcVabTb',
-      },
-      {
-        title: 'All I Wanted',
-        url: 'https://open.spotify.com/track/1Bv3h7Vc4AaYA2BcSM3rVd',
-      },
-    ],
-  },
-  {
-    id: 'study-playlists',
-    index: '09',
-    title: '10-Track Playlist',
-    artist: '10 songs · 39 min',
-    mood: 'Playlists',
+    id: 'indie-pop-mandopop',
+    index: '12',
+    title: 'Indie, Pop & Mandopop',
+    artist: 'Tame Impala, Hayley Williams, 黃奇斌, Jess Lee & G-DRAGON',
+    mood: 'Pop & C-Pop',
     palette: ['#146292', '#D7EEF6'],
     pattern: 'grid',
-    note: 'Ten tracks pulled from my Spotify library, moving from Baroque and orchestral pieces into soundtracks, J-rock, and rock.',
-    anchor: {
-      label: 'Jump to all 10 tracks ↓',
-      href: '#playlist',
-    },
+    note: 'Slower grooves, indie pop, K-pop, and Mandopop picks between heavier rock and J-rock sessions.',
     featuredTracks: [
       {
-        title: 'Brandenburg Concerto No. 3, BWV 1048',
-        url: 'https://open.spotify.com/track/7Htuvd99oJ6sv3cwNVkSte',
+        title: 'Dracula',
+        url: 'https://open.spotify.com/track/1NXbNEAcPvY5G1xvfN57aA',
       },
       {
-        title: 'Experience',
-        url: 'https://open.spotify.com/track/1BncfTJAWxrsxyT9culBrj',
+        title: '若無你我欲去佗位',
+        url: 'https://open.spotify.com/track/76EfpqmO6JUL2TTR1SIGwz',
       },
       {
-        title: '晴る (Haru)',
-        url: 'https://open.spotify.com/track/6kFIakexzgsZwsfWDmb36o',
+        title: '甲乙丙丁Strangers',
+        url: 'https://open.spotify.com/track/629FqLOdjtsXh5b45FTk43',
       },
     ],
   },

@@ -1,5 +1,4 @@
 export type ReadingCategory =
-  | 'Ultrafast Spectroscopy & Physical Chemistry'
   | 'Philosophy & Science'
   | 'Fiction'
   | 'Light Novels, Manga & Anime';
@@ -18,38 +17,12 @@ export interface ReadingItem {
 }
 
 export const readingCategories: ReadingCategory[] = [
-  'Ultrafast Spectroscopy & Physical Chemistry',
   'Philosophy & Science',
   'Fiction',
   'Light Novels, Manga & Anime',
 ];
 
 export const readings: ReadingItem[] = [
-  {
-    title: 'Principles of Nonlinear Optical Spectroscopy',
-    author: 'Shaul Mukamel',
-    category: 'Ultrafast Spectroscopy & Physical Chemistry',
-    status: 'Essential',
-    tags: ['Nonlinear Optics', '2DES', 'Reference'],
-    note: 'Core reference for third-order response theory and multidimensional spectroscopy.',
-  },
-  {
-    title: 'Concepts and Methods of 2D Infrared Spectroscopy',
-    author: 'Peter Hamm & Martin Zanni',
-    year: 2011,
-    category: 'Ultrafast Spectroscopy & Physical Chemistry',
-    status: 'Essential',
-    tags: ['2D Spectroscopy', 'Polarization', 'Feynman Diagrams'],
-    note: 'Key reference on multidimensional spectroscopy, polarization schemes, and double-sided Feynman pathways, cited in my Odyssey 2026 P-2DES work.',
-  },
-  {
-    title: 'Femtosecond Laser Pulses: Principles and Experiments',
-    author: 'Claude Rullière, ed.',
-    category: 'Ultrafast Spectroscopy & Physical Chemistry',
-    status: 'Recommended',
-    tags: ['Ultrafast Optics', 'Laser Physics'],
-    note: 'Ultrafast laser optics and pulse characterization.',
-  },
   {
     title: 'Being and Time',
     author: 'Martin Heidegger',
@@ -73,6 +46,13 @@ export const readings: ReadingItem[] = [
     tags: ['Science', 'Popular Science'],
   },
   {
+    title: 'Flowers for Algernon',
+    author: 'Daniel Keyes',
+    category: 'Fiction',
+    status: 'Recommended',
+    tags: ['Fiction', 'Sci-Fi', 'Classics'],
+  },
+  {
     title: 'Klara and the Sun',
     author: 'Kazuo Ishiguro',
     category: 'Fiction',
@@ -94,20 +74,6 @@ export const readings: ReadingItem[] = [
     tags: ['Classics', 'Gothic'],
   },
   {
-    title: 'Mushoku Tensei: Jobless Reincarnation',
-    author: 'Rifujin na Magonote',
-    category: 'Light Novels, Manga & Anime',
-    status: 'Recommended',
-    tags: ['Light Novel', 'Fantasy'],
-  },
-  {
-    title: "Frieren: Beyond Journey's End",
-    author: 'Kanehito Yamada & Tsukasa Abe',
-    category: 'Light Novels, Manga & Anime',
-    status: 'Recommended',
-    tags: ['Manga', 'Anime', 'Fantasy'],
-  },
-  {
     title: 'Fate/stay night',
     author: 'Kinoko Nasu (Type-Moon)',
     category: 'Light Novels, Manga & Anime',
@@ -120,6 +86,34 @@ export const readings: ReadingItem[] = [
     category: 'Light Novels, Manga & Anime',
     status: 'Recommended',
     tags: ['Light Novel', 'Anime', 'Fantasy'],
+  },
+  {
+    title: 'The Garden of Sinners (Kara no Kyoukai)',
+    author: 'Kinoko Nasu (Type-Moon)',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Light Novel', 'Anime', 'Urban Fantasy'],
+  },
+  {
+    title: "Frieren: Beyond Journey's End",
+    author: 'Kanehito Yamada & Tsukasa Abe',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Manga', 'Anime', 'Fantasy'],
+  },
+  {
+    title: 'Mushoku Tensei: Jobless Reincarnation',
+    author: 'Rifujin na Magonote',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Light Novel', 'Fantasy'],
+  },
+  {
+    title: 'Too Many Losing Heroines! (Makeine)',
+    author: 'Takibi Amamori',
+    category: 'Light Novels, Manga & Anime',
+    status: 'Recommended',
+    tags: ['Light Novel', 'Anime', 'Slice of Life'],
   },
   {
     title: 'Overgeared',
