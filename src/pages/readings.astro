@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { readings, readingCategories } from '../data/readings';
 
-const currentlyReading = readings.filter((item) => item.status === 'Currently Reading');
+const sortedReadings = [...readings].sort((a, b) => a.title.localeCompare(b.title));
+const currentlyReading = sortedReadings.filter((item) => item.status === 'Currently Reading');
 ---
 
 <BaseLayout
@@ -81,7 +82,7 @@ const currentlyReading = readings.filter((item) => item.status === 'Currently Re
 
     <!-- Readings List -->
     <div class="readings-list" id="readings-list">
-      {readings.map((item) => {
+      {sortedReadings.map((item) => {
         const searchText = [
           item.title,
           item.author,
