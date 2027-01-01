@@ -1,0 +1,1134 @@
+---
+interface Props {
+  id: string;
+  bannerTitle: string;
+  coverAspect?: 'portrait' | 'square';
+}
+
+const { id, bannerTitle, coverAspect = 'portrait' } = Astro.props;
+---
+
+<dialog
+  class="gacha-dialog"
+  id={id}
+  data-gacha-modal
+  data-aspect={coverAspect}
+  aria-label={bannerTitle}
+>
+  <div class="gacha-shell">
+    <div class="gacha-head">
+      <div class="gacha-brand">
+        <span class="gacha-spark" aria-hidden="true">✦</span>
+        <span class="gacha-banner">{bannerTitle}</span>
+      </div>
+      <div class="gacha-head-right">
+        <span class="mono gacha-counter" data-gacha-counter>Pulls: 0 · SSR: 0</span>
+        <button
+          type="button"
+          class="icon-btn gacha-close"
+          data-gacha-close
+          aria-label="Close Lucky Pull"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div class="gacha-stage" data-gacha-stage data-phase="idle" data-top-rarity="R">
+      <!-- Summoning / Charge Overlay -->
+      <div class="summon-overlay" data-gacha-summon>
+        <div class="summon-circle-wrap" aria-hidden="true">
+          <svg class="summon-ring ring-outer" viewBox="0 0 220 220" fill="none">
+            <circle cx="110" cy="110" r="98" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55" stroke-dasharray="10 6" />
+            <circle cx="110" cy="110" r="88" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.85" />
+            <polygon points="110,16 191,157 29,157" stroke="currentColor" stroke-width="1" stroke-opacity="0.55" />
+            <polygon points="110,204 29,63 191,63" stroke="currentColor" stroke-width="1" stroke-opacity="0.55" />
+          </svg>
+          <svg class="summon-ring ring-inner" viewBox="0 0 220 220" fill="none">
+            <circle cx="110" cy="110" r="64" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.8" stroke-dasharray="4 4" />
+            <rect x="65" y="65" width="90" height="90" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.65" transform="rotate(45 110 110)" />
+            <rect x="65" y="65" width="90" height="90" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+          </svg>
+          <div class="summon-orb">
+            <span class="summon-star">✦</span>
+          </div>
+        </div>
+        <span class="mono summon-hint">Summoning... click to skip</span>
+      </div>
+
+      <!-- Flash & Burst Sparkles -->
+      <div class="burst-flash" data-gacha-flash aria-hidden="true"></div>
+      <div class="burst-particles" data-gacha-particles aria-hidden="true"></div>
+
+      <!-- Reveal Container (populated dynamically) -->
+      <div class="gacha-reveal" data-gacha-reveal hidden></div>
+    </div>
+
+    <div class="gacha-foot">
+      <div class="gacha-foot-left">
+        <button type="button" class="btn btn-sm gacha-pull-btn" data-gacha-pull="single">
+          ✦ Pull ×1
+        </button>
+        <button type="button" class="btn btn-sm gacha-pull-btn gacha-pull-multi" data-gacha-pull="multi">
+          ✦ Pull ×3
+        </button>
+      </div>
+      <button type="button" class="btn btn-sm" data-gacha-close>
+        Close
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  export interface GachaPlayTrack {
+    trackId: string;
+    title: string;
+    artist: string;
+    url: string;
+  }
+
+  export interface GachaItem {
+    id: string;
+    title: string;
+    subtitle: string;
+    category: string;
+    meta: string;
+    cover: string;
+    rarity: 'SSR' | 'SR' | 'R';
+    note?: string;
+    url?: string;
+    playTrack?: GachaPlayTrack;
+  }
+
+  interface ModalState {
+    pool: GachaItem[];
+    pulls: number;
+    ssrs: number;
+    lastIds: Set<string>;
+    timers: number[];
+    skipFn: (() => void) | null;
+    lastResults: GachaItem[];
+    mode: 'single' | 'multi';
+  }
+
+  const states = new WeakMap<HTMLDialogElement, ModalState>();
+  const RARITY_RANK: Record<GachaItem['rarity'], number> = { R: 1, SR: 2, SSR: 3 };
+  const RARITY_LABEL: Record<GachaItem['rarity'], string> = {
+    SSR: '★★★★★ SSR ദ്ദി ˉ͈̀꒳ˉ͈́ )✧',
+    SR: '★★★★ SR ദ്ദി◝ ⩊ ◜.ᐟ',
+    R: '★★★ R',
+  };
+
+  function getState(dialog: HTMLDialogElement): ModalState {
+    let st = states.get(dialog);
+    if (!st) {
+      st = {
+        pool: [],
+        pulls: 0,
+        ssrs: 0,
+        lastIds: new Set(),
+        timers: [],
+        skipFn: null,
+        lastResults: [],
+        mode: 'single',
+      };
+      states.set(dialog, st);
+    }
+    return st;
+  }
+
+  function clearTimers(st: ModalState) {
+    for (const t of st.timers) window.clearTimeout(t);
+    st.timers = [];
+    st.skipFn = null;
+  }
+
+  function updateCounter(dialog: HTMLDialogElement, st: ModalState) {
+    const el = dialog.querySelector<HTMLElement>('[data-gacha-counter]');
+    if (el) el.textContent = `Pulls: ${st.pulls} · SSR: ${st.ssrs}`;
+  }
+
+  function pickItems(pool: GachaItem[], count: number, avoidIds: Set<string>): GachaItem[] {
+    if (pool.length === 0) return [];
+    const targetCount = Math.min(count, pool.length);
+    let fresh = pool.filter((item) => !avoidIds.has(item.id));
+    if (fresh.length < targetCount) fresh = [...pool];
+
+    // Light Fisher-Yates shuffle
+    const copy = [...fresh];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, targetCount);
+  }
+
+  function spawnParticles(container: HTMLElement | null, rarity: GachaItem['rarity']) {
+    if (!container) return;
+    container.innerHTML = '';
+    const count = rarity === 'SSR' ? 18 : rarity === 'SR' ? 14 : 10;
+    for (let i = 0; i < count; i++) {
+      const angle = (360 / count) * i + (Math.random() * 14 - 7);
+      const dist = 115 + Math.random() * 95;
+      const size = rarity === 'SSR' ? 7 + Math.random() * 6 : 5 + Math.random() * 5;
+      const delay = Math.random() * 90;
+      const span = document.createElement('span');
+      span.className = 'burst-dot';
+      span.style.setProperty('--ang', `${angle}deg`);
+      span.style.setProperty('--dist', `${dist}px`);
+      span.style.setProperty('--sz', `${size}px`);
+      span.style.setProperty('--delay', `${delay}ms`);
+      container.appendChild(span);
+    }
+  }
+
+  function buildCoverEl(item: GachaItem, cls: string): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = cls;
+    if (item.cover) {
+      const img = document.createElement('img');
+      img.src = item.cover;
+      img.alt = `Cover of ${item.title}`;
+      img.decoding = 'async';
+      wrap.appendChild(img);
+    } else {
+      const fb = document.createElement('div');
+      fb.className = 'gacha-cover-fallback';
+      fb.textContent = item.title.slice(0, 1);
+      wrap.appendChild(fb);
+    }
+    return wrap;
+  }
+
+  function renderSingle(
+    dialog: HTMLDialogElement,
+    st: ModalState,
+    item: GachaItem,
+    backToMulti = false
+  ) {
+    const reveal = dialog.querySelector<HTMLElement>('[data-gacha-reveal]');
+    if (!reveal) return;
+    reveal.innerHTML = '';
+    reveal.hidden = false;
+
+    const card = document.createElement('div');
+    card.className = `gacha-single rarity-${item.rarity.toLowerCase()}`;
+
+    const flipper = document.createElement('div');
+    flipper.className = 'gacha-flip-wrap';
+
+    const face = document.createElement('div');
+    face.className = 'gacha-single-face';
+
+    const cover = buildCoverEl(item, 'gacha-single-cover');
+    if (item.rarity === 'SSR' || item.rarity === 'SR') {
+      const sheen = document.createElement('div');
+      sheen.className = 'gacha-sheen';
+      cover.appendChild(sheen);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'gacha-single-body';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'gacha-rarity-row';
+
+    const badge = document.createElement('span');
+    badge.className = `gacha-rarity-pill pill-${item.rarity.toLowerCase()}`;
+    badge.textContent = RARITY_LABEL[item.rarity];
+    topRow.appendChild(badge);
+
+    const cat = document.createElement('span');
+    cat.className = 'badge';
+    cat.textContent = item.category;
+    topRow.appendChild(cat);
+
+    const title = document.createElement('h2');
+    title.className = 'gacha-single-title';
+    title.textContent = item.title;
+
+    const sub = document.createElement('p');
+    sub.className = 'gacha-single-sub';
+    sub.textContent = item.subtitle;
+
+    body.append(topRow, title, sub);
+
+    if (item.meta) {
+      const meta = document.createElement('p');
+      meta.className = 'mono gacha-single-meta';
+      meta.textContent = item.meta;
+      body.appendChild(meta);
+    }
+
+    if (item.note) {
+      const note = document.createElement('p');
+      note.className = 'gacha-single-note';
+      note.textContent = item.note;
+      body.appendChild(note);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'gacha-single-actions';
+
+    if (backToMulti && st.lastResults.length > 1) {
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'btn btn-sm';
+      backBtn.textContent = '← Back to 3 pulls';
+      backBtn.addEventListener('click', () => renderMulti(dialog, st, st.lastResults, true));
+      actions.appendChild(backBtn);
+    }
+
+    if (item.playTrack) {
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'btn btn-primary btn-sm';
+      playBtn.textContent = '▶ Play Preview';
+      playBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('gacha:play', { detail: item.playTrack }));
+        dialog.close();
+      });
+      actions.appendChild(playBtn);
+    }
+
+    if (item.url) {
+      const openLink = document.createElement('a');
+      openLink.href = item.url;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      openLink.className = 'btn btn-sm';
+      openLink.textContent = item.playTrack ? 'Spotify ↗' : 'Open ↗';
+      actions.appendChild(openLink);
+    }
+
+    if (actions.childElementCount > 0) body.appendChild(actions);
+
+    face.append(cover, body);
+    flipper.appendChild(face);
+    card.appendChild(flipper);
+    reveal.appendChild(card);
+  }
+
+  function renderMulti(
+    dialog: HTMLDialogElement,
+    st: ModalState,
+    results: GachaItem[],
+    instant = false
+  ) {
+    const reveal = dialog.querySelector<HTMLElement>('[data-gacha-reveal]');
+    if (!reveal) return;
+    reveal.innerHTML = '';
+    reveal.hidden = false;
+
+    const grid = document.createElement('div');
+    grid.className = `gacha-multi-grid${instant ? ' is-instant' : ''}`;
+
+    results.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `gacha-mini-card rarity-${item.rarity.toLowerCase()}`;
+      btn.style.setProperty('--stagger', `${idx * 140}ms`);
+      btn.setAttribute('aria-label', `Inspect ${item.title} (${item.rarity})`);
+
+      const cover = buildCoverEl(item, 'gacha-mini-cover');
+      if (item.rarity === 'SSR' || item.rarity === 'SR') {
+        const sheen = document.createElement('div');
+        sheen.className = 'gacha-sheen';
+        cover.appendChild(sheen);
+      }
+
+      const tag = document.createElement('span');
+      tag.className = `gacha-mini-rarity pill-${item.rarity.toLowerCase()}`;
+      tag.textContent = item.rarity === 'SSR' ? '★★★★★ SSR' : item.rarity === 'SR' ? '★★★★ SR' : '★★★ R';
+      cover.appendChild(tag);
+
+      const title = document.createElement('span');
+      title.className = 'gacha-mini-title';
+      title.textContent = item.title;
+
+      const sub = document.createElement('span');
+      sub.className = 'gacha-mini-sub';
+      sub.textContent = item.subtitle;
+
+      btn.append(cover, title, sub);
+      btn.addEventListener('click', () => renderSingle(dialog, st, item, true));
+      grid.appendChild(btn);
+    });
+
+    const tip = document.createElement('p');
+    tip.className = 'mono gacha-multi-tip';
+    tip.textContent = 'Click any card to inspect details or play preview';
+
+    reveal.append(grid, tip);
+  }
+
+  function runPull(dialog: HTMLDialogElement, mode: 'single' | 'multi') {
+    const st = getState(dialog);
+    if (st.pool.length === 0) return;
+
+    clearTimers(st);
+    const count = mode === 'multi' ? 3 : 1;
+    const results = pickItems(st.pool, count, st.lastIds);
+    st.lastResults = results;
+    st.mode = mode;
+    st.lastIds = new Set(results.map((r) => r.id));
+    st.pulls += results.length;
+    st.ssrs += results.filter((r) => r.rarity === 'SSR').length;
+    updateCounter(dialog, st);
+
+    let topRarity: GachaItem['rarity'] = 'R';
+    for (const r of results) {
+      if (RARITY_RANK[r.rarity] > RARITY_RANK[topRarity]) topRarity = r.rarity;
+    }
+
+    const stage = dialog.querySelector<HTMLElement>('[data-gacha-stage]');
+    const reveal = dialog.querySelector<HTMLElement>('[data-gacha-reveal]');
+    const particles = dialog.querySelector<HTMLElement>('[data-gacha-particles]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const doReveal = () => {
+      clearTimers(st);
+      if (stage) {
+        stage.dataset.topRarity = topRarity;
+        stage.dataset.phase = 'revealed';
+      }
+      if (mode === 'multi') {
+        renderMulti(dialog, st, results, reducedMotion);
+      } else if (results[0]) {
+        renderSingle(dialog, st, results[0], false);
+      }
+    };
+
+    if (!dialog.open) dialog.showModal();
+
+    if (reducedMotion || !stage) {
+      doReveal();
+      return;
+    }
+
+    if (reveal) {
+      reveal.hidden = true;
+      reveal.innerHTML = '';
+    }
+    if (particles) particles.innerHTML = '';
+
+    // Start charge (SSR starts blue for 380ms, then gold fake-out!)
+    stage.dataset.topRarity = topRarity === 'SSR' ? 'SR' : topRarity;
+    stage.dataset.phase = 'charge';
+    st.skipFn = doReveal;
+
+    if (topRarity === 'SSR') {
+      st.timers.push(
+        window.setTimeout(() => {
+          stage.dataset.topRarity = 'SSR';
+          stage.dataset.phase = 'charge-ssr';
+        }, 380)
+      );
+    }
+
+    st.timers.push(
+      window.setTimeout(() => {
+        stage.dataset.topRarity = topRarity;
+        stage.dataset.phase = 'burst';
+        spawnParticles(particles, topRarity);
+      }, 960)
+    );
+
+    st.timers.push(
+      window.setTimeout(() => {
+        doReveal();
+      }, 1280)
+    );
+  }
+
+  function wireDialog(dialog: HTMLDialogElement) {
+    if (dialog.dataset.gachaWired === 'true') return;
+    dialog.dataset.gachaWired = 'true';
+
+    dialog.querySelectorAll('[data-gacha-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearTimers(getState(dialog));
+        dialog.close();
+      });
+    });
+
+    dialog.querySelectorAll<HTMLButtonElement>('[data-gacha-pull]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.gachaPull === 'multi' ? 'multi' : 'single';
+        runPull(dialog, mode);
+      });
+    });
+
+    const stage = dialog.querySelector<HTMLElement>('[data-gacha-stage]');
+    stage?.addEventListener('click', () => {
+      const st = getState(dialog);
+      if (st.skipFn) st.skipFn();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        clearTimers(getState(dialog));
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      clearTimers(getState(dialog));
+    });
+  }
+
+  document.querySelectorAll<HTMLDialogElement>('[data-gacha-modal]').forEach(wireDialog);
+
+  window.addEventListener('gacha:open', (event) => {
+    const detail = (event as CustomEvent<{
+      modalId: string;
+      pool: GachaItem[];
+      mode?: 'single' | 'multi';
+    }>).detail;
+    if (!detail?.modalId) return;
+    const dialog = document.getElementById(detail.modalId) as HTMLDialogElement | null;
+    if (!dialog) return;
+    wireDialog(dialog);
+    const st = getState(dialog);
+    st.pool = detail.pool ?? [];
+    runPull(dialog, detail.mode ?? 'single');
+  });
+</script>
+
+<style>
+  .gacha-dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    width: min(680px, calc(100vw - 1.5rem));
+    max-width: none;
+    overflow: visible;
+  }
+
+  .gacha-dialog::backdrop {
+    background: rgba(8, 15, 26, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .gacha-shell {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 60px -18px rgba(0, 20, 40, 0.45);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gacha-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.85rem 1.15rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .gacha-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .gacha-spark {
+    color: #c4932d;
+  }
+
+  .gacha-head-right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .gacha-counter {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .gacha-close {
+    width: 30px;
+    height: 30px;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .gacha-stage {
+    position: relative;
+    min-height: 360px;
+    padding: 1.45rem 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    --rarity-color: #6a88a2;
+    --rarity-glow: rgba(106, 136, 162, 0.35);
+    background:
+      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent-soft) 55%, transparent), transparent 68%),
+      var(--surface);
+    transition: background 320ms ease;
+  }
+
+  .gacha-stage[data-top-rarity='SR'] {
+    --rarity-color: #2b8ac6;
+    --rarity-glow: rgba(43, 138, 198, 0.42);
+  }
+
+  .gacha-stage[data-top-rarity='SSR'] {
+    --rarity-color: #d4a84b;
+    --rarity-glow: rgba(212, 168, 75, 0.52);
+    background:
+      radial-gradient(circle at 50% 42%, rgba(223, 192, 122, 0.24), transparent 68%),
+      var(--surface);
+  }
+
+  /* Summon Circle & Orb */
+  .summon-overlay {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    cursor: pointer;
+    user-select: none;
+    color: var(--rarity-color);
+  }
+
+  .gacha-stage[data-phase='charge'] .summon-overlay,
+  .gacha-stage[data-phase='charge-ssr'] .summon-overlay,
+  .gacha-stage[data-phase='burst'] .summon-overlay {
+    display: flex;
+  }
+
+  .gacha-stage[data-phase='burst'] .summon-overlay {
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+
+  .summon-circle-wrap {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 240ms ease, transform 240ms ease;
+  }
+
+  .gacha-stage[data-phase='charge-ssr'] .summon-circle-wrap {
+    transform: scale(1.09);
+  }
+
+  .summon-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ring-outer {
+    animation: gachaSpinCW 4.2s linear infinite;
+  }
+
+  .ring-inner {
+    animation: gachaSpinCCW 2.8s linear infinite;
+  }
+
+  .summon-orb {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 10%, var(--rarity-color) 75%);
+    box-shadow: 0 0 28px 10px var(--rarity-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: gachaPulse 0.65s ease-in-out infinite alternate;
+  }
+
+  .gacha-stage[data-phase='charge-ssr'] .summon-orb {
+    box-shadow: 0 0 46px 18px var(--rarity-glow);
+  }
+
+  .summon-star {
+    font-size: 1.55rem;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .summon-hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* Flash & Radial Sparkles */
+  .burst-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at center, #ffffff 0%, var(--rarity-glow) 52%, transparent 80%);
+  }
+
+  .gacha-stage[data-phase='burst'] .burst-flash {
+    animation: gachaFlash 420ms ease-out forwards;
+  }
+
+  .burst-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(.burst-dot) {
+    position: absolute;
+    width: var(--sz, 7px);
+    height: var(--sz, 7px);
+    background: var(--rarity-color);
+    transform: rotate(var(--ang)) translateY(0) scale(0.6);
+    border-radius: 1px;
+    opacity: 0;
+    box-shadow: 0 0 10px var(--rarity-glow);
+    animation: gachaBurst 620ms cubic-bezier(0.18, 0.88, 0.32, 1) var(--delay, 0ms) forwards;
+  }
+
+  /* Reveal Layouts */
+  .gacha-reveal {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  :global(.gacha-single) {
+    perspective: 1100px;
+  }
+
+  :global(.gacha-flip-wrap) {
+    animation: gachaCardFlip 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-style: preserve-3d;
+  }
+
+  :global(.gacha-single-face) {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 1.45rem;
+    align-items: center;
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+  }
+
+  .gacha-dialog[data-aspect='square'] :global(.gacha-single-face) {
+    grid-template-columns: 185px minmax(0, 1fr);
+  }
+
+  :global(.gacha-single.rarity-ssr .gacha-single-face) {
+    border-color: #d4a84b;
+    box-shadow: 0 0 0 2px rgba(212, 168, 75, 0.25), 0 14px 36px -14px rgba(180, 130, 35, 0.45);
+  }
+
+  :global(.gacha-single.rarity-sr .gacha-single-face) {
+    border-color: #2b8ac6;
+    box-shadow: 0 0 0 2px rgba(43, 138, 198, 0.18), 0 14px 30px -14px rgba(20, 98, 146, 0.35);
+  }
+
+  :global(.gacha-single-cover) {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-md);
+  }
+
+  .gacha-dialog[data-aspect='square'] :global(.gacha-single-cover) {
+    aspect-ratio: 1 / 1;
+  }
+
+  :global(.gacha-single-cover img),
+  :global(.gacha-mini-cover img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  :global(.gacha-cover-fallback) {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  :global(.gacha-sheen) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.55) 45%,
+      rgba(245, 214, 123, 0.35) 52%,
+      transparent 75%
+    );
+    transform: translateX(-130%);
+    animation: gachaSheen 1.1s ease-out 260ms forwards;
+  }
+
+  :global(.gacha-single-body) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  :global(.gacha-rarity-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.15rem;
+  }
+
+  :global(.gacha-rarity-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.62rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  :global(.pill-ssr) {
+    background: #f7ecd1;
+    color: #704b08;
+    border: 1px solid #d4a84b;
+  }
+
+  :global([data-theme='dark'] .pill-ssr) {
+    background: rgba(223, 192, 122, 0.2);
+    color: #f3d78e;
+    border-color: rgba(223, 192, 122, 0.65);
+  }
+
+  :global(.pill-sr) {
+    background: #dceefa;
+    color: #0e4c75;
+    border: 1px solid #5aa3d4;
+  }
+
+  :global([data-theme='dark'] .pill-sr) {
+    background: rgba(139, 192, 242, 0.18);
+    color: #a8d4fb;
+    border-color: rgba(139, 192, 242, 0.5);
+  }
+
+  :global(.pill-r) {
+    background: var(--bg-elevated);
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+  }
+
+  :global(.gacha-single-title) {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  :global(.gacha-single-sub) {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  :global(.gacha-single-meta) {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  :global(.gacha-single-note) {
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    margin: 0.25rem 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border);
+  }
+
+  :global(.gacha-single-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+  }
+
+  /* Multi ×3 Grid */
+  :global(.gacha-multi-grid) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  :global(.gacha-mini-card) {
+    padding: 0.65rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    animation: gachaCardFlip 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  :global(.gacha-multi-grid.is-instant .gacha-mini-card) {
+    animation: none;
+  }
+
+  :global(.gacha-mini-card:hover) {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  :global(.gacha-mini-card.rarity-ssr) {
+    border-color: #d4a84b;
+    box-shadow: 0 0 0 2px rgba(212, 168, 75, 0.22), 0 8px 24px -10px rgba(180, 130, 35, 0.42);
+  }
+
+  :global(.gacha-mini-card.rarity-sr) {
+    border-color: #2b8ac6;
+    box-shadow: 0 0 0 1px rgba(43, 138, 198, 0.2);
+  }
+
+  :global(.gacha-mini-cover) {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .gacha-dialog[data-aspect='square'] :global(.gacha-mini-cover) {
+    aspect-ratio: 1 / 1;
+  }
+
+  :global(.gacha-mini-rarity) {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 0.14rem 0.42rem;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+
+  :global(.gacha-mini-title) {
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.22;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(.gacha-mini-sub) {
+    font-size: 0.74rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.gacha-multi-tip) {
+    text-align: center;
+    font-size: 0.71rem;
+    color: var(--muted);
+    margin: 0.85rem 0 0;
+  }
+
+  /* Footer */
+  .gacha-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.85rem 1.15rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .gacha-foot-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .gacha-pull-btn {
+    border-color: #c9a147;
+    background: #f7ecd1;
+    color: #6b4807;
+    font-weight: 600;
+  }
+
+  .gacha-pull-btn:hover {
+    background: #efdeb2;
+    border-color: #b4892c;
+    color: #523603;
+  }
+
+  :global([data-theme='dark']) .gacha-pull-btn {
+    background: rgba(223, 192, 122, 0.16);
+    border-color: rgba(223, 192, 122, 0.58);
+    color: #f3d78e;
+  }
+
+  :global([data-theme='dark']) .gacha-pull-btn:hover {
+    background: rgba(223, 192, 122, 0.28);
+    color: #fff0c4;
+  }
+
+  .gacha-pull-multi {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .gacha-pull-multi:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .gacha-pull-multi {
+    color: #0e1522;
+  }
+
+  @keyframes gachaSpinCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes gachaSpinCCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+  }
+
+  @keyframes gachaPulse {
+    from { transform: scale(0.92); }
+    to { transform: scale(1.1); }
+  }
+
+  @keyframes gachaFlash {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes gachaBurst {
+    0% { opacity: 1; transform: rotate(var(--ang)) translateY(0) scale(0.7); }
+    75% { opacity: 0.9; }
+    100% { opacity: 0; transform: rotate(var(--ang)) translateY(calc(-1 * var(--dist))) scale(0.15); }
+  }
+
+  @keyframes gachaCardFlip {
+    0% { opacity: 0; transform: rotateY(150deg) scale(0.88); }
+    100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+  }
+
+  @keyframes gachaSheen {
+    from { transform: translateX(-130%); }
+    to { transform: translateX(130%); }
+  }
+
+  @media (max-width: 600px) {
+    :global(.gacha-single-face) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    :global(.gacha-single-cover) {
+      max-width: 160px;
+      margin: 0 auto;
+    }
+
+    :global(.gacha-multi-grid) {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    :global(.gacha-mini-card) {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    :global(.gacha-mini-cover) {
+      width: 64px;
+      flex-shrink: 0;
+    }
+
+    :global(.gacha-mini-rarity) {
+      font-size: 0.56rem;
+      padding: 0.1rem 0.3rem;
+      left: 3px;
+      bottom: 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring-outer,
+    .ring-inner,
+    .summon-orb,
+    .burst-flash,
+    :global(.burst-dot),
+    :global(.gacha-flip-wrap),
+    :global(.gacha-mini-card),
+    :global(.gacha-sheen) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>

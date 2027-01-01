@@ -1,7 +1,66 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GachaPullModal from '../components/GachaPullModal.astro';
 import { shelfItems, shelfCategories, type ShelfItem } from '../data/shelf';
 import { withBase } from '../utils/paths';
+
+const SSR_TITLES = new Set([
+  "Frieren: Beyond Journey's End",
+  'Fate/stay night',
+  'Fate/Zero',
+  'The Garden of Sinners (Kara no Kyoukai)',
+  'Flowers for Algernon',
+  'Cosmos',
+  'Being and Time',
+  'Tao Te Ching',
+  'Steins;Gate',
+  'Monster',
+  'Spirited Away',
+  'Your Name',
+  'Project Hail Mary',
+  'Mushoku Tensei: Jobless Reincarnation',
+  'Mob Psycho 100',
+  'A Place Further than the Universe',
+  'Puella Magi Madoka Magica',
+]);
+
+const SR_TITLES = new Set([
+  'Kaguya-sama: Love Is War',
+  'Death Note',
+  'Attack on Titan',
+  'Made in Abyss',
+  'Chainsaw Man',
+  'Klara and the Sun',
+  'Sapiens: A Brief History of Humankind',
+  'American Prometheus',
+  'Too Many Losing Heroines! (Makeine)',
+  'Bocchi the Rock!',
+  'Fullmetal Alchemist: Brotherhood',
+  'Re:Zero - Starting Life in Another World',
+  "Omniscient Reader's Viewpoint",
+  'Gintama',
+  'Look Back',
+  'Dandadan',
+  'Delicious in Dungeon',
+]);
+
+function assignRarity(title: string, sortYear: number): 'SSR' | 'SR' | 'R' {
+  if (SSR_TITLES.has(title)) return 'SSR';
+  if (SR_TITLES.has(title)) return 'SR';
+  const low = title.toLowerCase();
+  if (low.includes('madoka') || low.includes('your name')) return 'SSR';
+  if (
+    low.includes('bocchi') ||
+    low.includes('re:zero') ||
+    low.includes('omniscient reader') ||
+    low.includes('dungeon meshi') ||
+    low.includes('delicious in dungeon') ||
+    (sortYear !== 0 && sortYear <= 1985)
+  ) {
+    return 'SR';
+  }
+  return 'R';
+}
 
 function parseSortYear(item: ShelfItem): number {
   if (typeof item.year === 'number') return item.year;
@@ -64,6 +123,7 @@ const clientPayload = sortedItems.map((item) => ({
   cover: item.coverResolved,
   note: item.note ?? '',
   url: item.url ?? '',
+  rarity: assignRarity(item.title, item.sortYear),
 }));
 ---
 
@@ -95,15 +155,9 @@ const clientPayload = sortedItems.map((item) => ({
       </div>
 
       <div class="toolbar-actions">
-        <button type="button" class="btn btn-sm random-btn" id="shelf-random-btn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="16 3 21 3 21 8" />
-            <line x1="4" y1="20" x2="21" y2="3" />
-            <polyline points="21 16 21 21 16 21" />
-            <line x1="15" y1="15" x2="21" y2="21" />
-            <line x1="4" y1="4" x2="9" y2="9" />
-          </svg>
-          Random Pick
+        <button type="button" class="btn btn-sm lucky-pull-btn" id="shelf-random-btn">
+          <span aria-hidden="true">✦</span>
+          Lucky Pull
         </button>
 
         <div class="view-toggle" role="group" aria-label="Shelf layout mode">
@@ -265,6 +319,8 @@ const clientPayload = sortedItems.map((item) => ({
       </div>
     </dialog>
 
+    <GachaPullModal id="shelf-gacha-modal" bannerTitle="Shelf Lucky Pull" coverAspect="portrait" />
+
     <script
       type="application/json"
       id="shelf-items-data"
@@ -289,6 +345,7 @@ const clientPayload = sortedItems.map((item) => ({
     cover: string;
     note: string;
     url: string;
+    rarity: 'SSR' | 'SR' | 'R';
   }
 
   const rawItems = document.getElementById('shelf-items-data')?.textContent ?? '[]';
@@ -442,6 +499,29 @@ const clientPayload = sortedItems.map((item) => ({
     if (!modal.open) modal.showModal();
   }
 
+  function openShelfGacha() {
+    const visibleIds = new Set(
+      tiles.filter((tile) => !tile.hidden).map((tile) => tile.dataset.id ?? '')
+    );
+    const source = visibleIds.size > 0 ? items.filter((item) => visibleIds.has(item.id)) : items;
+    const pool = source.map((item) => ({
+      id: item.id,
+      title: item.title,
+      subtitle: item.author,
+      category: item.category,
+      meta: item.metaText,
+      cover: item.cover,
+      rarity: item.rarity,
+      note: item.note || undefined,
+      url: item.url || undefined,
+    }));
+    window.dispatchEvent(
+      new CustomEvent('gacha:open', {
+        detail: { modalId: 'shelf-gacha-modal', pool, mode: 'single' },
+      })
+    );
+  }
+
   function pickRandom() {
     const visible = tiles.filter((tile) => !tile.hidden);
     if (visible.length === 0) return;
@@ -488,7 +568,7 @@ const clientPayload = sortedItems.map((item) => ({
     updateShelf();
   });
 
-  randomBtn?.addEventListener('click', pickRandom);
+  randomBtn?.addEventListener('click', openShelfGacha);
   modalRandomBtn?.addEventListener('click', pickRandom);
   modalCloseBtn?.addEventListener('click', () => modal?.close());
   modalDoneBtn?.addEventListener('click', () => modal?.close());
@@ -515,9 +595,30 @@ const clientPayload = sortedItems.map((item) => ({
     flex-shrink: 0;
   }
 
-  .random-btn {
+  .lucky-pull-btn {
     border-radius: 999px;
-    padding-inline: 0.85rem;
+    padding-inline: 0.9rem;
+    border-color: #c9a147;
+    background: #f7ecd1;
+    color: #6b4807;
+    font-weight: 600;
+  }
+
+  .lucky-pull-btn:hover {
+    background: #efdeb2;
+    border-color: #b4892c;
+    color: #523603;
+  }
+
+  :global([data-theme='dark']) .lucky-pull-btn {
+    background: rgba(223, 192, 122, 0.16);
+    border-color: rgba(223, 192, 122, 0.58);
+    color: #f3d78e;
+  }
+
+  :global([data-theme='dark']) .lucky-pull-btn:hover {
+    background: rgba(223, 192, 122, 0.28);
+    color: #fff0c4;
   }
 
   .view-toggle {

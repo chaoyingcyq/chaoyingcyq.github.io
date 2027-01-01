@@ -1,16 +1,82 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MusicCover from '../components/MusicCover.astro';
+import GachaPullModal from '../components/GachaPullModal.astro';
 import { musicGrid, musicMoods } from '../data/music';
 import {
   topSongs2026,
   topSongCategories,
   topSongsStats,
+  type TopSongItem,
 } from '../data/topSongs2026';
 import { withBase } from '../utils/paths';
 
 const initialEntry = musicGrid[0];
 const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
+
+function resolveSongCover(song: TopSongItem): string {
+  const a = song.artist.toLowerCase();
+  if (a.includes('linkin park')) return withBase('/covers/music/linkin-park.jpg');
+  if (song.category === 'hololive & VTuber') return withBase('/covers/music/hololive-mori-calliope.jpg');
+  if (a === 'ado' || a.includes('jax jones, ado')) return withBase('/covers/music/ado.jpg');
+  if (song.category === 'Vocaloid & Electronic') return withBase('/covers/music/giga-teddyloid-vocaloid.jpg');
+  if (song.category === 'Soundtracks') return withBase('/covers/music/anime-game-osts.jpg');
+  if (/kessoku band|one ok rock|king gnu|10-feet|asian kung-fu generation|coldrain/.test(a)) {
+    return withBase('/covers/music/kessoku-j-rock.jpg');
+  }
+  if (/tuki\.|kenshi yonezu|natori|yorushika/.test(a)) {
+    return withBase('/covers/music/yorushika-j-pop.jpg');
+  }
+  if (/paramore|fall out boy|nothing but thieves|bring me the horizon|papa roach|panic! at the disco|dead by sunrise/.test(a)) {
+    return withBase('/covers/music/alt-rock-pop-punk.jpg');
+  }
+  return withBase('/covers/music/indie-pop-mandopop.jpg');
+}
+
+const topGachaPool = topSongs2026.map((song) => {
+  const rankNum = Number(song.rank);
+  const rarity: 'SSR' | 'SR' | 'R' = rankNum <= 15 ? 'SSR' : rankNum <= 45 ? 'SR' : 'R';
+  return {
+    id: `top-${song.trackId}`,
+    title: song.title,
+    subtitle: `${song.artist} · ${song.album}`,
+    category: song.category,
+    meta: `#${song.rank} in 2026 · ${song.bpm} BPM · ${song.releaseYear}`,
+    cover: resolveSongCover(song),
+    rarity,
+    url: song.url,
+    playTrack: {
+      trackId: song.trackId,
+      title: song.title,
+      artist: song.artist,
+      url: song.url,
+    },
+  };
+});
+
+const extraSleeveIds = new Set(['hamilton', 'baroque-repertoire', 'orchestral-classical']);
+const extraGachaPool = musicGrid
+  .filter((entry) => extraSleeveIds.has(entry.id))
+  .flatMap((entry) =>
+    (entry.featuredTracks ?? []).map((track) => ({
+      id: `sleeve-${track.trackId}`,
+      title: track.title,
+      subtitle: entry.title,
+      category: entry.mood,
+      meta: `Curated Pick · ${entry.artist}`,
+      cover: entry.cover ? withBase(entry.cover) : '',
+      rarity: 'SSR' as const,
+      url: track.url,
+      playTrack: {
+        trackId: track.trackId,
+        title: track.title,
+        artist: entry.title,
+        url: track.url,
+      },
+    }))
+  );
+
+const musicGachaPool = [...topGachaPool, ...extraGachaPool];
 ---
 
 <BaseLayout
@@ -40,16 +106,23 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
         ))}
       </div>
 
-      <button type="button" class="btn btn-sm shuffle-btn" id="shuffle-pick-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="16 3 21 3 21 8" />
-          <line x1="4" y1="20" x2="21" y2="3" />
-          <polyline points="21 16 21 21 16 21" />
-          <line x1="15" y1="15" x2="21" y2="21" />
-          <line x1="4" y1="4" x2="9" y2="9" />
-        </svg>
-        Shuffle a Pick
-      </button>
+      <div class="wall-action-btns">
+        <button type="button" class="btn btn-sm lucky-pull-btn" data-open-music-gacha>
+          <span aria-hidden="true">✦</span>
+          Lucky Pull
+        </button>
+
+        <button type="button" class="btn btn-sm shuffle-btn" id="shuffle-pick-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8" />
+            <line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+          Shuffle a Pick
+        </button>
+      </div>
     </div>
 
     <!-- Main Wall + Sleeve Notes Inspector -->
@@ -148,9 +221,15 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     <section id="top-2026" class="section-block">
       <div class="section-header">
         <h2>Top Songs 2026</h2>
-        <span class="filter-count mono">
-          {topSongsStats.totalCount} songs · {topSongsStats.totalDuration}
-        </span>
+        <div class="top-header-right">
+          <span class="filter-count mono">
+            {topSongsStats.totalCount} songs · {topSongsStats.totalDuration}
+          </span>
+          <button type="button" class="btn btn-sm lucky-pull-btn" data-open-music-gacha>
+            <span aria-hidden="true">✦</span>
+            Lucky Pull
+          </button>
+        </div>
       </div>
 
       <!-- 2026 Listening Profile -->
@@ -321,10 +400,17 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
       </div>
     </section>
 
+    <GachaPullModal id="music-gacha-modal" bannerTitle="Music Lucky Pull" coverAspect="square" />
+
     <script
       type="application/json"
       id="music-grid-data"
       set:html={JSON.stringify(musicGrid)}
+    />
+    <script
+      type="application/json"
+      id="music-gacha-data"
+      set:html={JSON.stringify(musicGachaPool)}
     />
   </section>
 
@@ -459,6 +545,27 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
     const artist = trigger.dataset.playArtist ?? '';
     const url = trigger.dataset.playUrl ?? `https://open.spotify.com/track/${trackId}`;
     if (trackId) openMiniPlayer(trackId, title, artist, url);
+  });
+
+  // Wire Music Lucky Pull Gacha
+  const rawGacha = document.getElementById('music-gacha-data')?.textContent ?? '[]';
+  const musicGachaPool = JSON.parse(rawGacha);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-open-music-gacha]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(
+        new CustomEvent('gacha:open', {
+          detail: { modalId: 'music-gacha-modal', pool: musicGachaPool, mode: 'single' },
+        })
+      );
+    });
+  });
+
+  window.addEventListener('gacha:play', (event) => {
+    const track = (event as CustomEvent<MusicTrack & { artist: string }>).detail;
+    if (track?.trackId) {
+      openMiniPlayer(track.trackId, track.title, track.artist, track.url);
+    }
   });
 
   function selectEntry(id: string) {
@@ -679,6 +786,40 @@ const totalSleevesLabel = String(musicGrid.length).padStart(2, '0');
 
   .wall-controls {
     margin-bottom: 1.65rem;
+  }
+
+  .wall-action-btns,
+  .top-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .lucky-pull-btn {
+    border-radius: 999px;
+    padding-inline: 0.9rem;
+    border-color: #c9a147;
+    background: #f7ecd1;
+    color: #6b4807;
+    font-weight: 600;
+  }
+
+  .lucky-pull-btn:hover {
+    background: #efdeb2;
+    border-color: #b4892c;
+    color: #523603;
+  }
+
+  :global([data-theme='dark']) .lucky-pull-btn {
+    background: rgba(223, 192, 122, 0.16);
+    border-color: rgba(223, 192, 122, 0.58);
+    color: #f3d78e;
+  }
+
+  :global([data-theme='dark']) .lucky-pull-btn:hover {
+    background: rgba(223, 192, 122, 0.28);
+    color: #fff0c4;
   }
 
   .shuffle-btn {
