@@ -51,23 +51,26 @@ export interface SkillGroup {
 export const cvData = {
   // Optional: place your compiled PDF at `public/cv.pdf` and set this to '/cv.pdf'
   pdfPath: '',
-  lastUpdated: 'December 2026',
+  lastUpdated: 'January 2027',
   summary:
     'Year 3 Chemistry undergraduate at Nanyang Technological University (NTU) with a minor in Physics. Combines wet-lab and industrial R&D training (Applied Chemistry diploma, Evonik SEA internship) with undergraduate research in computational ultrafast spectroscopy (2DES and P-2DES).',
   education: [
     {
-      period: '2024 – 2028 (Expected)',
+      period: 'Sep 2024 – Aug 2028',
       degree: 'B.Sc. (Hons) in Chemistry & Biological Chemistry (Minor in Physics)',
       institution: 'Nanyang Technological University (NTU)',
       location: 'Singapore',
-      details: ['Programmes: URECA, SPMS Odyssey Research Programme'],
+      details: [
+        'Programmes: URECA, SPMS Odyssey Research Programme',
+        'Chemistry is so cool that I decided to do it again! ദ്ദി ˉ͈̀꒳ˉ͈́ )✧',
+      ],
     },
     {
-      period: '2019 – 2022',
+      period: 'Apr 2019 – Apr 2022',
       degree: 'Diploma in Applied Chemistry',
       institution: 'Singapore Polytechnic',
       location: 'Singapore',
-      details: [],
+      details: ['Chemistry is cool! ദ്ദി ˉ͈̀꒳ˉ͈́ )✧'],
     },
   ] satisfies EducationEntry[],
   experience: [
@@ -109,12 +112,12 @@ export const cvData = {
       ],
     },
     {
-      period: 'Volunteer',
-      role: 'Academic Mentor (Volunteer)',
+      period: 'Jan 2022 – Mar 2026',
+      role: 'Mentor (Volunteer)',
       organization: 'Chinese Development Assistance Council (CDAC)',
       location: 'Singapore',
       highlights: [
-        'Tutored primary and secondary school students in science and mathematics.',
+        'Weekly 1-on-1 mentoring sessions in mathematics and science over four years (pretty chill, ezpz). ദ്ദി◝ ⩊ ◜.ᐟ',
       ],
     },
   ] satisfies ExperienceEntry[],
