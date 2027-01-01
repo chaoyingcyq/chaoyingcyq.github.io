@@ -1,64 +1,88 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { shelfItems, shelfCategories } from '../data/shelf';
+import { shelfItems, shelfCategories, type ShelfItem } from '../data/shelf';
 import { withBase } from '../utils/paths';
 
-const sortedItems = [...shelfItems].sort((a, b) => a.title.localeCompare(b.title));
-const currentlyReading = sortedItems.filter((item) => item.status === 'Currently Reading');
+function parseSortYear(item: ShelfItem): number {
+  if (typeof item.year === 'number') return item.year;
+  const label = (item.yearLabel ?? '').trim();
+  if (!label) return 0;
+
+  const centuryBce = label.match(/(\d+)(?:st|nd|rd|th)\s*c\.\s*BCE/i);
+  if (centuryBce) return -Number(centuryBce[1]) * 100;
+
+  const yearBce = label.match(/(\d{1,4})\s*BCE/i);
+  if (yearBce) return -Number(yearBce[1]);
+
+  const yearMatch = label.match(/(\d{4})/);
+  if (yearMatch) return Number(yearMatch[1]);
+
+  return 0;
+}
+
+const sortedItems = [...shelfItems]
+  .sort((a, b) => a.title.localeCompare(b.title))
+  .map((item, idx) => {
+    const displayYear = item.yearLabel ?? (item.year ? String(item.year) : '');
+    const showFormat =
+      item.format && !item.category.toLowerCase().includes(item.format.toLowerCase());
+    const metaText = [showFormat ? item.format : '', displayYear].filter(Boolean).join(' · ');
+    return {
+      ...item,
+      id: String(idx),
+      sortIdx: idx,
+      sortYear: parseSortYear(item),
+      displayYear,
+      metaText,
+      coverResolved: item.cover ? withBase(item.cover) : '',
+      searchText: [
+        item.title,
+        item.author,
+        item.category,
+        item.format ?? '',
+        displayYear,
+        item.note ?? '',
+        ...(item.tags ?? []),
+      ]
+        .join(' ')
+        .toLowerCase(),
+    };
+  });
+
 const categoryCounts = new Map<string, number>();
 for (const item of sortedItems) {
   categoryCounts.set(item.category, (categoryCounts.get(item.category) ?? 0) + 1);
 }
+
+const clientPayload = sortedItems.map((item) => ({
+  id: item.id,
+  title: item.title,
+  author: item.author,
+  category: item.category,
+  metaText: item.metaText,
+  displayYear: item.displayYear,
+  cover: item.coverResolved,
+  note: item.note ?? '',
+  url: item.url ?? '',
+}));
 ---
 
 <BaseLayout
   title="Shelf"
   description="Books, visual novels, light novels, manga, anime, and films across philosophy, science, and fiction."
 >
-  <section class="container page-section">
+  <section class="container page-section shelf-page">
     <div class="page-intro">
       <span class="section-eyebrow">Library &amp; Watchlist</span>
       <h1>Shelf</h1>
       <p>
-        Books, visual novels, light novels, manga, anime, and films across philosophy, science, and fiction.
+        Books, visual novels, light novels, manga, anime, and films across philosophy, science, and
+        fiction. Click any cover to inspect details or roll a random pick.
       </p>
     </div>
 
-    <!-- Currently Reading Spotlight -->
-    {currentlyReading.length > 0 && (
-      <div class="spotlight">
-        <div class="section-header spotlight-header">
-          <h2>Currently Reading</h2>
-          <span class="badge badge-amber">{currentlyReading.length} on desk</span>
-        </div>
-        <div class="spotlight-grid">
-          {currentlyReading.map((item) => (
-            <article class="card spotlight-card">
-              <div class="spotlight-meta">
-                <span class="badge badge-accent">{item.category}</span>
-                {(item.yearLabel ?? item.year) && (
-                  <span class="mono year-text">{item.yearLabel ?? item.year}</span>
-                )}
-              </div>
-              <h3>
-                {item.url ? (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" class="title-link">
-                    {item.title} ↗
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-              <p class="author-text">{item.author}</p>
-              {item.note && <p class="note-text">{item.note}</p>}
-            </article>
-          ))}
-        </div>
-      </div>
-    )}
-
-    <!-- Controls: Category Filter + Live Search -->
-    <div class="shelf-controls">
+    <!-- Toolbar Row 1: Category Filter Pills + Actions -->
+    <div class="shelf-toolbar">
       <div class="filter-pills" role="group" aria-label="Filter shelf by category">
         <button type="button" class="pill-btn active" data-category="All" aria-pressed="true">
           All {sortedItems.length}
@@ -70,210 +94,498 @@ for (const item of sortedItems) {
         ))}
       </div>
 
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-sm random-btn" id="shelf-random-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8" />
+            <line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+          Random Pick
+        </button>
+
+        <div class="view-toggle" role="group" aria-label="Shelf layout mode">
+          <button
+            type="button"
+            class="view-btn is-active"
+            data-view="grid"
+            aria-pressed="true"
+            title="Cover grid view"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Grid
+          </button>
+          <button
+            type="button"
+            class="view-btn"
+            data-view="list"
+            aria-pressed="false"
+            title="Compact list view"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            List
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar Row 2: Search + Sort -->
+    <div class="shelf-subbar">
       <div class="search-wrap">
         <label for="shelf-search" class="visually-hidden">Search shelf</label>
         <input
           id="shelf-search"
           type="search"
-          placeholder="Search title, author, studio, or format…"
+          placeholder="Search title, author, studio, or format..."
           autocomplete="off"
         />
       </div>
-    </div>
 
-    <div class="count-row">
-      <span class="filter-count" id="shelf-count" aria-live="polite">
+      <div class="sort-wrap">
+        <label for="shelf-sort" class="visually-hidden">Sort shelf entries</label>
+        <select id="shelf-sort">
+          <option value="az">Sort: A–Z</option>
+          <option value="grouped">Sort: Grouped by Category</option>
+          <option value="newest">Sort: Newest First</option>
+          <option value="oldest">Sort: Oldest First</option>
+        </select>
+      </div>
+
+      <span class="filter-count count-inline" id="shelf-count" aria-live="polite">
         Showing {sortedItems.length} of {sortedItems.length} entries
       </span>
     </div>
 
-    <!-- Shelf List -->
-    <div class="shelf-list" id="shelf-list">
-      {sortedItems.map((item) => {
-        const displayYear = item.yearLabel ?? (item.year ? String(item.year) : '');
-        const showFormat =
-          item.format && !item.category.toLowerCase().includes(item.format.toLowerCase());
-        const metaText = [showFormat ? item.format : '', displayYear].filter(Boolean).join(' · ');
-        const searchText = [
-          item.title,
-          item.author,
-          item.category,
-          item.format ?? '',
-          displayYear,
-          item.note ?? '',
-          ...(item.tags ?? []),
-        ]
-          .join(' ')
-          .toLowerCase();
-        return (
-          <article
-            class="card shelf-row"
-            data-category={item.category}
-            data-search={searchText}
-          >
-            <div class="shelf-cover">
-              {item.cover ? (
-                <img
-                  src={withBase(item.cover)}
-                  alt={`Cover of ${item.title}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <div class="cover-fallback" aria-hidden="true">
-                  <span>{item.title.slice(0, 1)}</span>
-                </div>
-              )}
-            </div>
-
-            <div class="shelf-main">
-              <div class="shelf-meta">
-                <span class="badge">{item.category}</span>
-                {item.status === 'Essential' && <span class="badge badge-accent">Essential</span>}
-                {item.status === 'Currently Reading' && (
-                  <span class="badge badge-amber">Currently Reading</span>
-                )}
-                {metaText && <span class="mono year-text">{metaText}</span>}
-              </div>
-
-              <h3 class="shelf-title">
-                {item.url ? (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" class="title-link">
-                    {item.title}
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-              <p class="author-text">{item.author}</p>
-              {item.note && <p class="note-text">{item.note}</p>}
-            </div>
-
-            {item.url && (
-              <div class="shelf-action">
-                <a
-                  href={item.url}
-                  class="btn btn-sm"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open ↗
-                </a>
+    <!-- Shelf Grid / Compact List -->
+    <div class="shelf-grid" id="shelf-grid" data-view-mode="grid">
+      {sortedItems.map((item) => (
+        <button
+          type="button"
+          class="shelf-tile"
+          data-id={item.id}
+          data-category={item.category}
+          data-search={item.searchText}
+          data-sort-idx={item.sortIdx}
+          data-sort-year={item.sortYear}
+          aria-label={`Inspect ${item.title} by ${item.author}`}
+        >
+          <div class="tile-cover">
+            {item.coverResolved ? (
+              <img
+                src={item.coverResolved}
+                alt={`Cover of ${item.title}`}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div class="cover-fallback" aria-hidden="true">
+                <span>{item.title.slice(0, 1)}</span>
               </div>
             )}
-          </article>
-        );
-      })}
+            {item.displayYear && <span class="mono tile-year">{item.displayYear}</span>}
+          </div>
+
+          <div class="tile-body">
+            <span class="tile-title">{item.title}</span>
+            <span class="tile-author">{item.author}</span>
+            {item.metaText && <span class="mono tile-list-meta">{item.metaText}</span>}
+          </div>
+        </button>
+      ))}
     </div>
 
     <div class="empty-state" id="shelf-empty" hidden>
       No entries match your current filter and search query.
     </div>
+
+    <!-- Quick-Peek Modal -->
+    <dialog class="shelf-modal" id="shelf-modal" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <button
+          type="button"
+          class="icon-btn modal-close"
+          id="modal-close-btn"
+          aria-label="Close details"
+        >
+          ×
+        </button>
+
+        <div class="modal-layout">
+          <div class="modal-cover" id="modal-cover">
+            <img id="modal-cover-img" src="" alt="" hidden />
+            <div class="cover-fallback modal-fallback" id="modal-cover-fallback" hidden>
+              <span id="modal-fallback-char"></span>
+            </div>
+          </div>
+
+          <div class="modal-body">
+            <div class="modal-meta">
+              <span class="badge" id="modal-category"></span>
+              <span class="mono modal-year" id="modal-meta-text"></span>
+            </div>
+
+            <h2 id="modal-title"></h2>
+            <p class="modal-author" id="modal-author"></p>
+            <p class="modal-note" id="modal-note" hidden></p>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-sm" id="modal-random-btn">
+                Another random pick
+              </button>
+              <a
+                id="modal-open-link"
+                href="#"
+                class="btn btn-primary btn-sm"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                Open ↗
+              </a>
+              <button type="button" class="btn btn-sm" id="modal-done-btn">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script
+      type="application/json"
+      id="shelf-items-data"
+      set:html={JSON.stringify(clientPayload)}
+    />
+    <script
+      type="application/json"
+      id="shelf-categories-data"
+      set:html={JSON.stringify(shelfCategories)}
+    />
   </section>
 </BaseLayout>
 
 <script>
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category]'));
+  interface ShelfClientItem {
+    id: string;
+    title: string;
+    author: string;
+    category: string;
+    metaText: string;
+    displayYear: string;
+    cover: string;
+    note: string;
+    url: string;
+  }
+
+  const rawItems = document.getElementById('shelf-items-data')?.textContent ?? '[]';
+  const rawCats = document.getElementById('shelf-categories-data')?.textContent ?? '[]';
+  const items: ShelfClientItem[] = JSON.parse(rawItems);
+  const categories: string[] = JSON.parse(rawCats);
+  const byId = new Map(items.map((item) => [item.id, item]));
+
+  const gridEl = document.getElementById('shelf-grid');
+  const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.shelf-tile'));
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category]'));
+  const viewButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
   const searchInput = document.getElementById('shelf-search') as HTMLInputElement | null;
-  const rows = Array.from(document.querySelectorAll<HTMLElement>('.shelf-row'));
+  const sortSelect = document.getElementById('shelf-sort') as HTMLSelectElement | null;
   const countEl = document.getElementById('shelf-count');
   const emptyEl = document.getElementById('shelf-empty');
+  const randomBtn = document.getElementById('shelf-random-btn');
+
+  // Modal elements
+  const modal = document.getElementById('shelf-modal') as HTMLDialogElement | null;
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalDoneBtn = document.getElementById('modal-done-btn');
+  const modalRandomBtn = document.getElementById('modal-random-btn');
+  const modalCoverImg = document.getElementById('modal-cover-img') as HTMLImageElement | null;
+  const modalCoverFallback = document.getElementById('modal-cover-fallback');
+  const modalFallbackChar = document.getElementById('modal-fallback-char');
+  const modalCategory = document.getElementById('modal-category');
+  const modalMetaText = document.getElementById('modal-meta-text');
+  const modalTitle = document.getElementById('modal-title');
+  const modalAuthor = document.getElementById('modal-author');
+  const modalNote = document.getElementById('modal-note');
+  const modalOpenLink = document.getElementById('modal-open-link') as HTMLAnchorElement | null;
 
   let activeCategory = 'All';
-  const total = rows.length;
+  let activeSort = 'az';
+  let lastOpenedId = '';
+  const total = tiles.length;
 
-  function updateList() {
+  function clearGroupHeaders() {
+    gridEl?.querySelectorAll('.shelf-group-header').forEach((node) => node.remove());
+  }
+
+  function sortTiles(list: HTMLButtonElement[], mode: string): HTMLButtonElement[] {
+    return [...list].sort((a, b) => {
+      if (mode === 'newest') {
+        const diff = Number(b.dataset.sortYear ?? '0') - Number(a.dataset.sortYear ?? '0');
+        return diff !== 0 ? diff : Number(a.dataset.sortIdx) - Number(b.dataset.sortIdx);
+      }
+      if (mode === 'oldest') {
+        const ya = Number(a.dataset.sortYear ?? '0');
+        const yb = Number(b.dataset.sortYear ?? '0');
+        if (ya === 0 && yb !== 0) return 1;
+        if (yb === 0 && ya !== 0) return -1;
+        return ya !== yb ? ya - yb : Number(a.dataset.sortIdx) - Number(b.dataset.sortIdx);
+      }
+      return Number(a.dataset.sortIdx) - Number(b.dataset.sortIdx);
+    });
+  }
+
+  function updateShelf() {
+    if (!gridEl) return;
     const query = (searchInput?.value ?? '').trim().toLowerCase();
-    let visible = 0;
 
-    for (const row of rows) {
-      const cat = row.dataset.category ?? '';
-      const haystack = row.dataset.search ?? '';
-      const matchCat = activeCategory === 'All' || cat === activeCategory;
-      const matchQuery = !query || haystack.includes(query);
-      const show = matchCat && matchQuery;
-      row.hidden = !show;
-      if (show) visible += 1;
+    clearGroupHeaders();
+
+    const matched: HTMLButtonElement[] = [];
+    for (const tile of tiles) {
+      const cat = tile.dataset.category ?? '';
+      const haystack = tile.dataset.search ?? '';
+      const show =
+        (activeCategory === 'All' || cat === activeCategory) &&
+        (!query || haystack.includes(query));
+      tile.hidden = !show;
+      if (show) matched.push(tile);
+    }
+
+    if (activeSort === 'grouped' && activeCategory === 'All') {
+      const orderedGroups = categories.filter((c) =>
+        matched.some((tile) => tile.dataset.category === c)
+      );
+      for (const cat of orderedGroups) {
+        const groupTiles = sortTiles(
+          matched.filter((tile) => tile.dataset.category === cat),
+          'az'
+        );
+        const header = document.createElement('div');
+        header.className = 'shelf-group-header';
+        const title = document.createElement('h2');
+        title.textContent = cat;
+        const count = document.createElement('span');
+        count.className = 'mono shelf-group-count';
+        count.textContent = `${groupTiles.length}`;
+        header.append(title, count);
+        gridEl.appendChild(header);
+        for (const tile of groupTiles) gridEl.appendChild(tile);
+      }
+      for (const tile of tiles) {
+        if (tile.hidden) gridEl.appendChild(tile);
+      }
+    } else {
+      const ordered = sortTiles(tiles, activeSort);
+      for (const tile of ordered) gridEl.appendChild(tile);
     }
 
     if (countEl) {
-      countEl.textContent = `Showing ${visible} of ${total} entr${total === 1 ? 'y' : 'ies'}`;
+      countEl.textContent = `Showing ${matched.length} of ${total} entr${total === 1 ? 'y' : 'ies'}`;
     }
-    if (emptyEl) {
-      emptyEl.hidden = visible > 0;
-    }
+    if (emptyEl) emptyEl.hidden = matched.length > 0;
   }
 
-  for (const btn of buttons) {
+  function openModal(id: string) {
+    const item = byId.get(id);
+    if (!item || !modal) return;
+    lastOpenedId = id;
+
+    if (modalCategory) modalCategory.textContent = item.category;
+    if (modalMetaText) {
+      modalMetaText.textContent = item.metaText;
+      modalMetaText.hidden = !item.metaText;
+    }
+    if (modalTitle) modalTitle.textContent = item.title;
+    if (modalAuthor) modalAuthor.textContent = item.author;
+
+    if (modalNote) {
+      modalNote.textContent = item.note;
+      modalNote.hidden = !item.note;
+    }
+
+    if (modalCoverImg && modalCoverFallback && modalFallbackChar) {
+      if (item.cover) {
+        modalCoverImg.src = item.cover;
+        modalCoverImg.alt = `Cover of ${item.title}`;
+        modalCoverImg.hidden = false;
+        modalCoverFallback.hidden = true;
+      } else {
+        modalCoverImg.hidden = true;
+        modalFallbackChar.textContent = item.title.slice(0, 1);
+        modalCoverFallback.hidden = false;
+      }
+    }
+
+    if (modalOpenLink) {
+      if (item.url) {
+        modalOpenLink.href = item.url;
+        modalOpenLink.hidden = false;
+      } else {
+        modalOpenLink.hidden = true;
+      }
+    }
+
+    if (!modal.open) modal.showModal();
+  }
+
+  function pickRandom() {
+    const visible = tiles.filter((tile) => !tile.hidden);
+    if (visible.length === 0) return;
+    const pool =
+      visible.length > 1 ? visible.filter((tile) => tile.dataset.id !== lastOpenedId) : visible;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    if (chosen?.dataset.id) openModal(chosen.dataset.id);
+  }
+
+  // Wire events
+  for (const tile of tiles) {
+    tile.addEventListener('click', () => {
+      if (tile.dataset.id) openModal(tile.dataset.id);
+    });
+  }
+
+  for (const btn of catButtons) {
     btn.addEventListener('click', () => {
       activeCategory = btn.dataset.category ?? 'All';
-      for (const b of buttons) {
+      for (const b of catButtons) {
         const isActive = b === btn;
         b.classList.toggle('active', isActive);
         b.setAttribute('aria-pressed', String(isActive));
       }
-      updateList();
+      updateShelf();
     });
   }
 
-  searchInput?.addEventListener('input', updateList);
+  for (const btn of viewButtons) {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.view === 'list' ? 'list' : 'grid';
+      if (gridEl) gridEl.dataset.viewMode = mode;
+      for (const b of viewButtons) {
+        const isActive = b === btn;
+        b.classList.toggle('is-active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      }
+    });
+  }
+
+  searchInput?.addEventListener('input', updateShelf);
+  sortSelect?.addEventListener('change', () => {
+    activeSort = sortSelect.value;
+    updateShelf();
+  });
+
+  randomBtn?.addEventListener('click', pickRandom);
+  modalRandomBtn?.addEventListener('click', pickRandom);
+  modalCloseBtn?.addEventListener('click', () => modal?.close());
+  modalDoneBtn?.addEventListener('click', () => modal?.close());
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) modal.close();
+  });
 </script>
 
 <style>
-  .spotlight {
-    margin-bottom: 2.75rem;
-  }
-
-  .spotlight-header {
-    margin-bottom: 1.1rem;
-  }
-
-  .spotlight-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem;
-  }
-
-  .spotlight-card {
-    padding: 1.3rem 1.4rem;
-    background: color-mix(in srgb, var(--accent-soft) 35%, var(--surface));
-    border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
-  }
-
-  .spotlight-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.55rem;
-  }
-
-  .shelf-controls {
+  .shelf-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.85rem 1rem;
     margin-bottom: 0.85rem;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .random-btn {
+    border-radius: 999px;
+    padding-inline: 0.85rem;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+  }
+
+  .view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.65rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
+  }
+
+  .view-btn:hover {
+    color: var(--ink);
+  }
+
+  .view-btn.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .shelf-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.9rem;
+    margin-bottom: 1.5rem;
   }
 
   .search-wrap {
     flex: 1 1 240px;
-    max-width: 320px;
+    max-width: 340px;
   }
 
-  .search-wrap input {
+  .search-wrap input,
+  .sort-wrap select {
     width: 100%;
     font-family: var(--font-sans);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: var(--ink);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 999px;
-    padding: 0.48rem 0.95rem;
+    padding: 0.44rem 0.92rem;
     transition: border-color var(--transition), box-shadow var(--transition);
   }
 
-  .search-wrap input:focus {
+  .sort-wrap select {
+    cursor: pointer;
+    padding-right: 1.35rem;
+  }
+
+  .search-wrap input:focus,
+  .sort-wrap select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
@@ -284,40 +596,120 @@ for (const item of sortedItems) {
     opacity: 0.9;
   }
 
-  .count-row {
-    margin-bottom: 1.25rem;
+  .count-inline {
+    margin-left: auto;
   }
 
-  .shelf-list {
+  /* 5-Column Poster / Bookshelf Cover Grid */
+  .shelf-grid[data-view-mode='grid'] {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.35rem 1.05rem;
+    align-items: start;
+  }
+
+  /* Compact 2-Column List View */
+  .shelf-grid[data-view-mode='list'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .shelf-group-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.45rem;
+    margin-top: 1.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shelf-group-header:first-child {
+    margin-top: 0;
+  }
+
+  .shelf-group-header h2 {
+    font-size: 1.28rem;
+  }
+
+  .shelf-group-count {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .shelf-tile {
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
     display: flex;
     flex-direction: column;
-    gap: 0.95rem;
+    gap: 0.52rem;
+    min-width: 0;
   }
 
-  .shelf-row {
-    display: grid;
-    grid-template-columns: 74px minmax(0, 1fr) auto;
-    gap: 1.25rem;
-    align-items: center;
-    padding: 1.05rem 1.35rem;
+  .shelf-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 8px;
   }
 
-  .shelf-cover {
-    width: 74px;
-    height: 111px;
-    border-radius: 6px;
+  .tile-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
     overflow: hidden;
     border: 1px solid var(--border);
     background: var(--bg-elevated);
     box-shadow: var(--shadow-sm);
-    flex-shrink: 0;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      border-color 180ms ease;
   }
 
-  .shelf-cover img {
+  .shelf-tile:hover .tile-cover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+  }
+
+  .tile-cover img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  .tile-year {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    font-size: 0.63rem;
+    font-weight: 500;
+    color: #f7f9fc;
+    background: rgba(12, 20, 32, 0.74);
+    backdrop-filter: blur(4px);
+    padding: 0.16rem 0.38rem;
+    border-radius: 4px;
+    opacity: 0;
+    transform: translateY(2px);
+    transition: opacity 180ms ease, transform 180ms ease;
+    pointer-events: none;
+  }
+
+  .shelf-tile:hover .tile-year,
+  .shelf-tile:focus-visible .tile-year {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .cover-fallback {
@@ -329,73 +721,254 @@ for (const item of sortedItems) {
     background: var(--accent-soft);
     color: var(--accent);
     font-family: var(--font-serif);
-    font-size: 1.75rem;
+    font-size: 2rem;
     font-weight: 500;
   }
 
-  .shelf-meta {
+  .tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    min-width: 0;
+  }
+
+  .tile-title {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color var(--transition);
+  }
+
+  .shelf-tile:hover .tile-title {
+    color: var(--accent);
+  }
+
+  .tile-author {
+    font-size: 0.76rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tile-list-meta {
+    display: none;
+    font-size: 0.7rem;
+    color: var(--muted);
+    opacity: 0.88;
+  }
+
+  /* List view overrides */
+  .shelf-grid[data-view-mode='list'] .shelf-tile {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .shelf-grid[data-view-mode='list'] .shelf-tile:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .shelf-grid[data-view-mode='list'] .tile-cover {
+    width: 50px;
+    height: 75px;
+    flex-shrink: 0;
+    border-radius: 5px;
+  }
+
+  .shelf-grid[data-view-mode='list'] .shelf-tile:hover .tile-cover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .shelf-grid[data-view-mode='list'] .tile-year {
+    display: none;
+  }
+
+  .shelf-grid[data-view-mode='list'] .tile-title {
+    font-size: 1rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .shelf-grid[data-view-mode='list'] .tile-author {
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+
+  .shelf-grid[data-view-mode='list'] .tile-list-meta {
+    display: block;
+    margin-top: 0.1rem;
+  }
+
+  /* Quick-Peek Modal */
+  .shelf-modal {
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: min(560px, calc(100vw - 2rem));
+    width: 100%;
+    overflow: visible;
+  }
+
+  .shelf-modal::backdrop {
+    background: rgba(10, 18, 30, 0.56);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .modal-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    width: 32px;
+    height: 32px;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .modal-layout {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+  }
+
+  .modal-cover {
+    width: 152px;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .modal-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .modal-body {
+    padding-right: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .modal-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.42rem;
-    margin-bottom: 0.45rem;
+    gap: 0.45rem;
+    margin-bottom: 0.15rem;
   }
 
-  .year-text {
-    font-size: 0.76rem;
+  .modal-year {
+    font-size: 0.74rem;
     color: var(--muted);
   }
 
-  .shelf-title {
-    font-size: 1.2rem;
-    line-height: 1.28;
-    margin-bottom: 0.2rem;
+  .modal-body h2 {
+    font-size: 1.45rem;
+    line-height: 1.22;
   }
 
-  .title-link {
-    color: var(--ink);
-  }
-
-  .title-link:hover {
-    color: var(--accent);
-  }
-
-  .author-text {
-    font-size: 0.88rem;
+  .modal-author {
+    font-size: 0.9rem;
     font-weight: 500;
     color: var(--accent);
-    margin-bottom: 0.4rem;
-  }
-
-  .note-text {
-    font-size: 0.92rem;
-    color: var(--ink-secondary);
-    line-height: 1.58;
     margin: 0;
   }
 
+  .modal-note {
+    font-size: 0.9rem;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+    margin: 0.35rem 0 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+  }
+
+  @media (max-width: 980px) {
+    .shelf-grid[data-view-mode='grid'] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 760px) {
-    .spotlight-grid {
+    .shelf-grid[data-view-mode='grid'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem 0.85rem;
+    }
+
+    .shelf-grid[data-view-mode='list'] {
       grid-template-columns: 1fr;
     }
 
-    .search-wrap {
+    .count-inline {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .search-wrap,
+    .sort-wrap {
       max-width: 100%;
+      flex: 1 1 100%;
     }
 
-    .shelf-row {
-      grid-template-columns: 60px minmax(0, 1fr);
-      gap: 0.95rem;
-      padding: 1rem 1.05rem;
+    .modal-layout {
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
 
-    .shelf-cover {
-      width: 60px;
-      height: 90px;
+    .modal-cover {
+      width: 128px;
+      margin: 0 auto;
     }
 
-    .shelf-action {
-      grid-column: 1 / -1;
+    .modal-body {
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shelf-grid[data-view-mode='grid'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 0.75rem;
     }
   }
 </style>
