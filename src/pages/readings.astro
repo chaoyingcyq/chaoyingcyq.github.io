@@ -87,6 +87,9 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
     <div class="readings-list" id="readings-list">
       {sortedReadings.map((item) => {
         const displayYear = item.yearLabel ?? (item.year ? String(item.year) : '');
+        const showFormat =
+          item.format && !item.category.toLowerCase().includes(item.format.toLowerCase());
+        const metaText = [showFormat ? item.format : '', displayYear].filter(Boolean).join(' · ');
         const searchText = [
           item.title,
           item.author,
@@ -122,12 +125,11 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
             <div class="reading-main">
               <div class="reading-meta">
                 <span class="badge">{item.category}</span>
-                {item.format && <span class="badge badge-accent">{item.format}</span>}
                 {item.status === 'Essential' && <span class="badge badge-accent">Essential</span>}
                 {item.status === 'Currently Reading' && (
                   <span class="badge badge-amber">Currently Reading</span>
                 )}
-                {displayYear && <span class="mono year-text">{displayYear}</span>}
+                {metaText && <span class="mono year-text">{metaText}</span>}
               </div>
 
               <h3 class="reading-title">
@@ -141,14 +143,6 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
               </h3>
               <p class="author-text">{item.author}</p>
               {item.note && <p class="note-text">{item.note}</p>}
-
-              {item.tags && item.tags.length > 0 && (
-                <div class="tag-list reading-tags">
-                  {item.tags.map((tag) => (
-                    <span class="tag">{tag}</span>
-                  ))}
-                </div>
-              )}
             </div>
 
             {item.url && (
@@ -300,8 +294,8 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
     display: grid;
     grid-template-columns: 74px minmax(0, 1fr) auto;
     gap: 1.25rem;
-    align-items: start;
-    padding: 1.15rem 1.35rem;
+    align-items: center;
+    padding: 1.05rem 1.35rem;
   }
 
   .reading-cover {
@@ -374,10 +368,6 @@ const currentlyReading = sortedReadings.filter((item) => item.status === 'Curren
     color: var(--ink-secondary);
     line-height: 1.58;
     margin: 0;
-  }
-
-  .reading-tags {
-    margin-top: 0.65rem;
   }
 
   @media (max-width: 760px) {
